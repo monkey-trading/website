@@ -5,9 +5,11 @@ trading contracts for difference against a house whose rules are public code.
 
 The site is a single page, rendered to static files when it is built. It explains how trading on
 Monkey Trading works, and it lets a visitor try the engine's checks in the browser on simulated
-data. Everything runs in the visitor's browser. The site has no backend, sets no cookies, stores
-nothing in the browser and loads no analytics or third-party scripts. Its fonts are bundled when the
-site is built.
+data.
+
+Everything runs in the visitor's browser. The site has no backend, sets no cookies and stores
+nothing in the browser. It loads no analytics or third-party scripts, and its fonts are bundled when
+the site is built.
 
 ## Status
 
@@ -30,16 +32,19 @@ chosen and hand over to one another.
 
 Three interactive demonstrations show the checks the engine makes possible:
 
-- **Reference pricing.** A simulated index takes the median of several venues' quotes, and stops
-  quoting when too few venues remain or when their prices disagree by more than a set threshold.
+- **Reference pricing.** A simulated index takes the median of several venues' quotes. It stops
+  quoting when too few venues remain. It also stops when their prices disagree by more than a set
+  threshold.
 - **Public accounting.** A simulated log lists each command in order, with the events it produced
   and the signed checkpoints that commit to the state.
-- **Independent verification.** The browser replays that log, recomputes each keccak-256 state root
-  and compares it with the published one. When you change a value in the log, the replay stops at
-  the first root that no longer matches.
+- **Independent verification.** The browser replays that log. It recomputes each keccak-256 state
+  root, a fingerprint of the whole state, and compares it with the published one. When you change a
+  value in the log, the replay stops at the first root that no longer matches.
 
-The page ends with a roadmap of delivery targets. The page's statements of the trading rules and of
-the project's status are kept in [`src/lib/content.ts`](src/lib/content.ts). The engine's
+The page ends with a roadmap of delivery targets.
+
+The page's statements of the trading rules and of the project's status are kept in
+[`src/lib/content.ts`](src/lib/content.ts). The engine's
 [README](https://github.com/monkey-trading/engine#readme) is the authoritative statement of both.
 
 ## Getting it
@@ -67,7 +72,7 @@ npm run dev
 
 The server prints `✓ Ready` and serves the page at `http://localhost:3000`. To use another port,
 run `npm run dev -- --port 3001`. The development server runs React in strict mode, so every effect
-runs twice, which exposes an effect that does not clean up after itself.
+runs twice. That exposes an effect that does not clean up after itself.
 
 ### The production build
 
@@ -79,9 +84,10 @@ npm start
 ```
 
 `npm run build` prerenders every route and lists each one as `○ (Static)`. `npm start` serves the
-build at `http://localhost:3000`, and `npm start -- --port 3001` serves it on another port. The
-production build sends a Content Security Policy that allows scripts, styles, images, fonts and
-connections from the site's own origin only, together with the other security headers set in
+build at `http://localhost:3000`, and `npm start -- --port 3001` serves it on another port.
+
+The production build sends a Content Security Policy that allows scripts, styles, images, fonts and
+connections from the site's own origin only. It also sends the other security headers set in
 [`next.config.ts`](next.config.ts). To see them, run:
 
 ```shell
@@ -91,7 +97,7 @@ curl -sI http://localhost:3000/
 ## Deploying it
 
 The site deploys to Vercel as a standard Next.js project, on Node.js 24, and needs no environment
-variables. The canonical address that the page's metadata, the sitemap and `robots.txt` use is set
+variables. The page's metadata, the sitemap and `robots.txt` use a canonical address, which is set
 as follows:
 
 - `SITE_URL`, when set, must be a bare origin such as `https://example.com`. Any other value stops
