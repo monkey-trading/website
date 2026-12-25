@@ -1,16 +1,25 @@
 # Monkey Trading website
 
-This repository holds the public website for [Monkey Trading](https://github.com/monkey-trading/engine).
-Monkey Trading is a platform for trading contracts for difference against a house. The house is the
-account that takes the other side of every trade, and the house's rules are public code.
+This repository holds the public website for
+[Monkey Trading](https://github.com/monkey-trading/engine). Monkey Trading is a platform for trading
+contracts for difference against a house. A contract for difference lets a trader take a long or
+short position on a market's price without owning the asset. The house is the account that takes
+the other side of every trade, and the house's rules are public code.
 
 The site is a single page, rendered to static files when it is built. It explains how trading on
 Monkey Trading works. The platform's engine is the program that runs the platform's markets and
-accounts. The site lets a visitor try the engine's checks in the browser, on simulated data.
+accounts, and the trading server is a running instance of the engine. The site lets a visitor try,
+in the browser and on simulated data, the checks that the engine makes possible.
 
-Everything runs in the visitor's browser. The site has no backend, sets no cookies and stores
-nothing in the browser. It loads no analytics or third-party scripts, and its fonts are bundled when
-the site is built.
+Everything runs in the visitor's browser. The site has none of these:
+
+- a backend;
+- cookies;
+- storage in the browser;
+- analytics;
+- third-party scripts.
+
+The site's fonts are bundled when the site is built.
 
 ## Status
 
@@ -22,6 +31,7 @@ is live.
 | The page | Builds and runs as a static page |
 | Trading workspace | A simulation that sends no orders |
 | Price index, public log and replay demonstrations | Run in the browser on simulated data |
+| MONKEY distribution, operator handover and roadmap | Shown as plans, none of which is live |
 
 ## What the page shows
 
@@ -31,21 +41,21 @@ how prices are set, which costs apply, and when positions are closed. The page t
 MONKEY tokens are distributed to traders, and how the operators who run the trading server are
 chosen and hand over to one another.
 
-The trading server is a running instance of the engine. It records each instruction that it
-processes in a public log, as a command. An order recorded as a command can still be rejected, for
-example when its market has no price. The state is the platform's markets and accounts, with their
-balances and positions. To replay a log is to apply its commands in order to an empty state.
+Each instruction that the trading server processes becomes a command in a public log. An order
+recorded as a command can still be rejected, for example when its market has no price. The state is
+the platform's markets and accounts, with each account's balances and positions. To replay a log is
+to start from an empty state and apply the log's commands one at a time, in sequence.
 
 Three interactive demonstrations show the checks the engine makes possible:
 
-- **Reference pricing.** A simulated index takes the median of several venues' quotes. It stops
-  quoting when too few venues remain. It also stops when their prices disagree by more than a set
-  threshold.
+- **Reference pricing.** A simulated index takes the median of the quotes of several trading venues,
+  such as exchanges. It stops quoting when too few venues remain. It also stops when their prices
+  disagree by more than a set threshold.
 - **Public accounting.** A simulated log lists each command in order, with the events that the
   command produced. Each command carries a running root, a keccak-256 hash that links the command to
-  every command before it. Every twelve commands, the log adds a signed checkpoint, which commits to
-  the state by recording the running root. The engine's own roots hash its whole state, rather than
-  chaining its commands.
+  every command before it. Every twelve commands, the log adds a signed checkpoint that records the
+  running root. The checkpoint therefore fixes the log's history, and the state that the history
+  produces. The engine's own roots hash its whole state, rather than chaining its commands.
 - **Independent verification.** The browser replays a second simulated log. A state root is a
   keccak-256 hash of the whole state, and the second log publishes one after each command. The
   replay recomputes each state root, and compares the result with the published root. When you
@@ -57,9 +67,10 @@ the project's status are kept in [`src/lib/content.ts`](src/lib/content.ts). The
 
 ## Getting it
 
-You need Node.js 24 and the npm that comes with it. The file [`.nvmrc`](.nvmrc) names that version
-of Node.js. The documentation check, described under Contributing, also needs Python 3. A change to
-a workflow also needs `actionlint` 1.7.12, the version that CI pins.
+You need Git, Node.js 24 and the npm that comes with it. The file [`.nvmrc`](.nvmrc) names that
+version of Node.js. The documentation check, described under Contributing, also needs Python 3. The
+header check under the production build needs curl. A change to a workflow also needs `actionlint`
+1.7.12, the version that CI pins.
 
 ```shell
 git clone https://github.com/monkey-trading/website.git
@@ -104,9 +115,10 @@ origin only:
 - fonts;
 - connections.
 
-The policy also allows inline scripts and styles, because a statically rendered page cannot carry
-a nonce, and images given as data URIs. The build also sends the other security headers set in
-[`next.config.ts`](next.config.ts). To see the headers, run:
+The policy also allows inline scripts and styles, and images given as data URIs. A nonce is a
+one-time value that marks a single inline script as allowed. A statically rendered page cannot carry
+a nonce, so the policy allows every inline script and style. The build also sends the other security
+headers set in [`next.config.ts`](next.config.ts). To see the headers, run:
 
 ```shell
 curl -sI http://localhost:3000/
@@ -138,7 +150,8 @@ npm run lint
 npm run typecheck
 npm test
 npm run build
-npm audit --audit-level=high
+node --test scripts/check-audit.test.mjs
+node scripts/check-audit.mjs
 python3 scripts/check-docs.test.py
 python3 scripts/check-docs.py
 ```
@@ -146,6 +159,8 @@ python3 scripts/check-docs.py
 - `npm run lint` fails on any warning, and on a source file longer than 300 lines.
 - `npm run typecheck` generates Next.js's route types and then runs the TypeScript compiler.
 - `npm test` runs the unit tests with Vitest.
+- The audit check fails on every high or critical advisory that `npm audit` reports, except those
+  that an unexpired entry of `scripts/audit-exceptions.json` names. Its test runs first.
 - The documentation check confirms that every relative link in `agents/` and in the root Markdown
   files resolves.
 - After you change a workflow under `.github/workflows/`, also run `actionlint`.

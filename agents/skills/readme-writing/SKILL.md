@@ -3,16 +3,17 @@ name: readme-writing
 description: >
   Use this skill before writing, rewriting or editing any README.md, whether the root README or a
   directory's. The skill holds every README to the help-text standard of the Monkey Trading console.
-  That standard asks for complete, formal sentences that a native speaker understands on one
-  reading, of at most 30 words each.
+  That standard asks for complete, formal sentences of at most 30 words each. A native speaker must
+  understand each sentence on one reading.
 
   The skill covers who a README is for, the order of its sections, the root and directory
   templates, and what belongs in a README. It also covers what never belongs in a README, such as
   version history, file inventories, issue numbers and agent workflow.
 
-  The skill gives the standard with the owner's example and the words to use, how to state status
-  and warnings, and the prose and command rules. It ends with the check before a README lands. It is
-  modelled on go-ethereum's README, and overrides any older README template in another skill.
+  The skill presents the standard, with the owner's example and the words to use. It explains how
+  to state status and warnings, and it gives the prose and command rules. It ends with the check
+  before a README lands. It is modelled on go-ethereum's README, and overrides any older README
+  template in another skill.
 ---
 
 # Writing a README
@@ -36,7 +37,7 @@ writing one. Note what it does:
 
 - **One line of identity** sits under the title: "Golang execution layer implementation of the
   Ethereum protocol." It has no adjectives and no pitch.
-- **Building** names two prerequisites with their versions, Go 1.25 or later and a C compiler. It
+- **Building** names its two prerequisites, Go 1.25 or later and a C compiler. It
   then gives the build command, followed by a second command.
 - **Executables** is one table of each binary, what it is for, and an example invocation.
 - **Running** opens with concrete hardware requirements. It then walks the common cases in order of
@@ -51,8 +52,8 @@ writing one. Note what it does:
 - **Contribution** is short. It asks contributors to fork, fix and open a pull request against the
   main branch. It also asks them to talk to the maintainers first about a large change, and to
   follow the formatting and documentation conventions.
-- **Commits** take a prefix that names the packages they touch, which the README shows with an
-  example.
+- **Commits** take a prefix that names the packages they touch. The go-ethereum README shows that
+  prefix with an example.
 - **License** says exactly which code is under which licence, and which file holds it.
 
 ## Who reads it
@@ -279,9 +280,7 @@ the README keeps that name and defines it once in a full sentence.
 | bps | basis points (bps), defined once in a sentence of its own, such as "One basis point is a hundredth of a percent." |
 | `from V59`, `since V90` | the rule as it is today; see [What never goes in a README](#what-never-goes-in-a-readme) |
 
-Product names stay as they are: MONKEY, USDC, Monkey Trading. A term the reader meets in commands or
-their output, such as enclave, attestation or checkpoint, is defined once and then used. It is not
-replaced with a friendlier word.
+Product names stay as they are: MONKEY, USDC, Monkey Trading.
 
 ## Commands
 
@@ -294,11 +293,11 @@ replaced with a friendlier word.
 - Show a command with its real defaults, such as ports and paths, and name the setting or variable
   that overrides each. Where a default is in use on your machine, verify the command with
   overrides. Never stop or disturb whatever holds the default.
-- The body of a pull request that changes a README lists each command that its author ran, with the
-  result. The list comes after the bullets of the body and before the issue line. The body also
-  names each command that the author could not run, and why. The list of commands run is the
-  evidence that this skill's check asks for, and the one exception to `agent-create-pr`'s rule
-  against a test plan.
+- The body of a pull request that changes a README lists each command that its author ran, one line
+  per command, with its result. The list comes after the bullets of the body and before the issue
+  line. The body also names each command that the author could not run, and why. The list of
+  commands run is the evidence that this skill's check asks for, and the one exception to
+  `agent-create-pr`'s rule against a test plan.
 - Put the expected result after the command, such as what prints, which port listens or which file
   appears.
 - Prefer the repository's `npm` scripts and the scripts in `scripts/` to long hand-written
@@ -320,8 +319,8 @@ disclaimer.
 
 ## When to update a README
 
-- A change can alter a command, script, default, port, path, prerequisite or environment variable,
-  or what the page shows. The same pull request then updates the README passage that states it.
+- A pull request that changes a command, script, default, port, path, prerequisite, environment
+  variable or what the page shows also updates each README passage that states the changed item.
 - A change that adds a section or demonstration updates "How it works" only if a reader's picture
   of the site changes. It then rewrites that passage rather than adding a paragraph.
 - A change to internals updates TSDoc comments, not the README.
