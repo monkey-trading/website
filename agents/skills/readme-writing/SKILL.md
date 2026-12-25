@@ -1,31 +1,40 @@
 ---
 name: readme-writing
 description: >
-  Use before writing, rewriting, or editing any README.md: the repository's root README or a
-  directory's. Holds every README to the standard that the Monkey Trading console sets for its help
-  text: complete, formal sentences that a native speaker understands on one reading, at most 30
-  words each. Covers who a README is for, the order of its sections, what belongs in one and what
-  never does (version history, file inventories, issue numbers, agent workflow), the root and
-  directory templates, the standard with the owner's example and the words to use, how to state
-  status and warnings, the prose and command rules, and the check before a README lands. Modelled on
-  go-ethereum's README. Overrides any older README template in another skill.
+  Use before writing, rewriting or editing any README.md, the root README or a directory's. The
+  skill holds every README to the help-text standard of the Monkey Trading console. That standard
+  asks for complete, formal sentences that a native speaker understands on one reading, of at most
+  30 words each. The skill covers who a README is for, the order of its sections, the root and
+  directory templates, and what belongs in a README. It also covers what never does, such as
+  version history, file inventories, issue numbers and agent workflow. It gives the standard with
+  the owner's example and the words to use, how to state status and warnings, and the prose and
+  command rules. It ends with the check before a README lands. It is modelled on go-ethereum's
+  README, and overrides any older README template in another skill.
 ---
 
 # Writing a README
 
-A README is the front door. A stranger who has just found the repository wants to know what it
-is, how to get it and what it provides. They then want to know how to run it for their case, how to
-talk to it, how to help, and under what licence. A README answers those questions in that order.
-It answers them for the code as it is today, in as few words as answer them, and links out for
-everything else.
+A README is the front door. A stranger who has just found the repository wants to know these
+things, in this order:
+
+- what it is;
+- how to get it;
+- what it provides;
+- how to run it for their case;
+- how to talk to it;
+- how to help;
+- under what licence it is offered.
+
+A README answers those questions in that order. It answers them for the code as it is today, in as
+few words as the answers need, and links out for everything else.
 
 The model is [go-ethereum's README](https://github.com/ethereum/go-ethereum#readme). Read it before
 writing one. Note what it does:
 
 - **One line of identity** sits under the title: "Golang execution layer implementation of the
   Ethereum protocol." It has no adjectives and no pitch.
-- **Building** names the prerequisites with their versions, Go 1.25 or later and a C compiler. It
-  gives the one command, then the second one.
+- **Building** names two prerequisites with their versions, Go 1.25 or later and a C compiler. It
+  then gives the build command, followed by a second command.
 - **Executables** is one table of each binary, what it is for, and an example invocation.
 - **Running** opens with concrete hardware requirements. It then walks the common cases in order of
   how many people have them. They are a full node on mainnet, then on a test network, then
@@ -36,9 +45,11 @@ writing one. Note what it does:
   to the internet. Each warning says what the danger is.
 - **Depth is linked, not copied.** The full flag list, the developer guide and the network setup
   each live on their own page.
-- **Contribution** is short. Fork, fix, and open a pull request against the main branch. Talk to the
-  maintainers first about a large change, and follow the formatting and documentation conventions.
-- **Commit prefixes** name the packages a commit touches, with an example.
+- **Contribution** is short. It asks contributors to fork, fix and open a pull request against the
+  main branch. It also asks them to talk to the maintainers first about a large change, and to
+  follow the formatting and documentation conventions.
+- **Commits** take a prefix that names the packages they touch, which the README shows with an
+  example.
 - **License** says exactly which code is under which licence, and which file holds it.
 
 ## Who reads it
@@ -79,8 +90,8 @@ Use these sections in this order, and leave out any that has nothing true to say
    - how to tell it worked.
 7. **Talking to it.** Describe the interfaces a program uses, such as an API, a stream or a CLI.
    Give the options that turn them on and their defaults, and link the full reference.
-8. **Verifying it**, where the project makes trust claims. Give the exact commands a reader runs to
-   check each claim, and say what each check proves.
+8. **Verifying it.** Include this section where the project makes trust claims. Give the exact
+   commands a reader runs to check each claim, and say what each check proves.
 9. **Contributing.** Say how to send a change, and give the coding conventions in a few bullets.
    Give the commit and pull request title format with an example, and say what CI checks. Say that
    a maintainer approves each pull request before it merges, and where to ask first about a large
@@ -89,34 +100,34 @@ Use these sections in this order, and leave out any that has nothing true to say
     the repository has one.
 11. **License.** Say which code is under which licence, and name the file that holds it.
 
-A root README is as long as the sections above need, usually 100 to 300 lines. A README that passes
-400 lines is carrying something that belongs in a linked document.
+The target length of a root README is what the sections above need, usually 100 to 300 lines. A
+README that passes 400 lines is carrying something that belongs in a linked document.
 
-A topic may need more than about 100 lines, such as every rule the page explains. The README then
-keeps the model in a few paragraphs, with the one or two tables a newcomer needs. The rest goes in a
-linked page under `docs/`, written to this skill's standard, and the README stays the front door.
-Formal sentences run longer than compressed ones. A README a little over 300 lines in that register
-is therefore better than a shorter one in shorthand.
+A topic, such as every rule that the page explains, may need more than about 100 lines. The README
+then keeps the model in a few paragraphs, with the one or two tables a newcomer needs. The rest goes
+in a linked page under `docs/`, written to this skill's standard, and the README stays the front
+door. Formal sentences run longer than compressed ones. A README a little over 300 lines in that
+register is therefore better than a shorter one in shorthand.
 
 ## What goes in a directory README
 
 A README in a subdirectory tells someone who opens the directory what it holds, and how to use and
 test it. It uses these sections, in this order:
 
-1. **Title and one line:** the directory's name and what it holds.
-2. **What it is for:** a short paragraph on its job and what depends on it. It also names the one or
-   two properties that the directory guarantees, such as pure TypeScript with no React or DOM.
-3. **Using it:** the entry points a caller uses, such as modules, functions or components, with a
-   short example.
-4. **Layout:** at most a table of its subdirectories or modules, one line each, saying what each is
-   responsible for. Never one row per file.
-5. **Configuration:** the environment variables it reads, with defaults. Leave the section out if
-   there are none.
-6. **Testing:** the commands that test it.
-7. **License:** one line.
+1. **Title and one line.** Give the directory's name and say what it holds.
+2. **What it is for.** Give a short paragraph on its job and what depends on it. Name the one or two
+   properties that the directory guarantees, such as pure TypeScript with no React or DOM.
+3. **Using it.** Show the entry points a caller uses, such as modules, functions or components, with
+   a short example.
+4. **Layout.** Give at most a table of its subdirectories or modules, one line each, saying what
+   each is responsible for. Never give one row per file.
+5. **Configuration.** List the environment variables it reads, with defaults. Leave the section out
+   if there are none.
+6. **Testing.** Give the commands that test it.
+7. **License.** Give one line.
 
-A directory README runs to 40 to 150 lines. A directory whose README needs more is documenting its
-internals, which belong in TSDoc comments next to the code they describe.
+The target length of a directory README is 40 to 150 lines. A directory whose README needs more is
+documenting its internals, which belong in TSDoc comments next to the code they describe.
 
 ## What never goes in a README
 
@@ -131,15 +142,15 @@ internals, which belong in TSDoc comments next to the code they describe.
   request number, a branch name, a review round, a finding id or an audit label. If a fact matters,
   state the fact.
 - **How the project is run.** Never describe waves, milestones, agent workflow, review loops or
-  session notes. The few rules a contributor meets, such as that CI must pass and that a maintainer
-  approves the merge, go in the contribution section, one sentence each. Everything else stays in
-  `agents/`.
+  session notes. The few rules that a contributor meets go in the contribution section, one sentence
+  each. Two such rules are that CI must pass, and that a maintainer approves the merge. Everything
+  else stays in `agents/`.
 - **Unbacked claims.** Never write "fast", "secure", "robust", "seamless", "battle-tested",
   "production-grade", "comprehensive", "powerful" or "simply". State the number or the mechanism,
   or leave the claim out.
-- **Other organisations' names**, competitors and reference products. Name a vendor the code uses
-  where the reader needs it.
-- **Legal analysis** of any kind.
+- **Other organisations' names.** Never name another organisation, a competitor or a reference
+  product. Name a vendor that the code uses where the reader needs it.
+- **Legal analysis.** Never include legal analysis of any kind.
 - **Decoration.** Use no emoji, and no badge unless it is true and useful, such as CI status, docs
   or chat. A short README has no table of contents, and no heading sits over a single sentence.
 
@@ -147,12 +158,12 @@ internals, which belong in TSDoc comments next to the code they describe.
 
 Follow [writing-style](../../rules/writing-style.md) and [The standard](#the-standard), plus:
 
-- **Second person and present tense,** as in "You can serve the page on another port" and "The
-  trading server rejects an order when…".
-- **Short paragraphs,** at most five lines, and the same for a list item. A paragraph that lists
-  more than three things is a list.
-- **Lists** for flags, options, steps and requirements. **Tables** for anything the reader compares
-  across rows. **Prose** for how things work and why.
+- **Use the second person and the present tense,** as in "You can serve the page on another port"
+  and "The trading server rejects an order when…".
+- **Keep paragraphs short,** three to five lines, and never more than five. A list item has at most
+  five lines too. A paragraph that lists more than three things is a list.
+- **Use lists** for flags, options, steps and requirements. Use tables for anything that the reader
+  compares across rows. Use prose for how things work and why.
 - **Define a term once,** the first time it appears, in words a trader or developer outside the
   project knows. Prefer the industry's term to the code's when they differ. Give the code's name
   once in backticks if the reader will meet it in output.
@@ -165,8 +176,8 @@ Follow [writing-style](../../rules/writing-style.md) and [The standard](#the-sta
 - **Values not yet confirmed** are stated with "proposed" next to the value. They are never left
   out, and never stated as settled.
 - **Concrete over general.** Give versions, sizes, ports, defaults, times and limits, with units.
-- **One warning per hazard,** in bold, where the reader would act on it, saying what goes wrong.
-  Never put a stack of notes at the top.
+- **Give one warning per hazard,** in bold, where the reader would act on it, saying what goes
+  wrong. Never put a stack of notes at the top.
 - **Wrap prose at 100 columns,** with one space after a full stop. Use British or American spelling,
   whichever the repository already uses.
 - **Never break a table, URL, code span or link text across lines.** Let those lines run long. Break
@@ -176,7 +187,9 @@ Follow [writing-style](../../rules/writing-style.md) and [The standard](#the-sta
 
 A README is technical documentation for people, read top to bottom by someone who wants to
 understand. It is not a dense summary for a machine to parse. The standard is the one that the
-Monkey Trading console sets for its help text. The page's own copy follows the same standard.
+Monkey Trading console sets for its help text. The console is the web app in which traders trade on
+Monkey Trading. It lives in a separate repository, and this skill restates its standard in full.
+The page's own copy follows the same standard.
 
 Write as an experienced engineer or a broker's documentation team writes. Use complete, formal
 sentences that flow, one idea each, in the standard terms of the field. A native English speaker
@@ -205,15 +218,17 @@ knows, and say one thing.
 - **One condition per clause.** Never stack conditions in one sentence, as in
   `while … while … or while …` or `once … then … unless …`. Two conditions take two sentences, or a
   short list.
-- **Name every subject.** Never use "this", "it", "its" or "that" for something the sentence, or the
-  one before it, has not named. When two things could be meant, repeat the noun.
+- **Name every subject.** Never use "this", "it", "its" or "that" for something that the sentence
+  has not named. When two things could be meant, repeat the noun.
 - **No compressed asides.** Write `, spread included,` as "including the spread", and
   `, gap included,` as "even if the price gaps". Write a parenthesis that defines a term, such as
   "(bps, hundredths of a percent)", as a sentence of its own.
 - **No colon chains.** A colon introduces a list or a table, never the second half of a sentence.
 - **No chains of facts.** Three facts joined by "and … so …" are three sentences.
-- **No engine shorthand as nouns.** Write "closing a position", not "a close", and use the standard
-  term from [Words to use](#words-to-use).
+- **No engine shorthand as nouns.** Write "closing a position", not "a close", "an add", "a fill
+  opens" or "a reversal pays". Use the standard terms of the field, such as execution price,
+  realised profit, working orders, margin, exposure and close-out level, and those in
+  [Words to use](#words-to-use).
 - **Formal register.** Write "does not", "cannot" and "you would", never a contraction. Never write
   "we" or "I".
 - **Introduce each code identifier in a full sentence.** Keep the identifier a reader meets in
@@ -223,13 +238,13 @@ knows, and say one thing.
 
 ### Before and after
 
-The owner's example above comes first. These pairs come from the first rewrite of this
-repository's README to this skill.
+These pairs come from the first rewrite of this repository's README to this skill. Read the owner's
+example above before them.
 
 | Before | After |
 |---|---|
 | It is a single, statically rendered page. A simulated multi-asset workspace introduces the trading model, followed by illustrated rules, the planned MONKEY allocation schedule, an intended operator architecture and dated delivery targets. | The page opens with a simulated trading workspace, which shows the markets, prices and positions of a sample account. The sections that follow describe the markets on offer and the trading rules: how prices are set, which costs apply, and when positions are closed. |
-| A simulated price index, public log and browser replay demonstrate how reference prices and independent accounting checks work. | The browser replays that log, recomputes each keccak-256 state root and compares it with the published one. When you change a value in the log, the replay stops at the first root that no longer matches. |
+| A simulated price index, public log and browser replay demonstrate how reference prices and independent accounting checks work. | The browser replays a second simulated log from an empty state. The replay recomputes each keccak-256 state root, and compares the result with the published root. When you change a value in the log, the replay stops at the first root that no longer matches. |
 | The canonical address used in page metadata, the sitemap, and `robots.txt` defaults to the Vercel project's production domain; set `SITE_URL` to another bare origin, such as `https://example.com`, to override it, and the build fails on anything else. | `SITE_URL`, when set, must be a bare origin such as `https://example.com`. Any other value stops the build with an error. Without `SITE_URL`, the address is the Vercel project's production domain. |
 | To check a change the way CI does, run `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, and `npm audit --audit-level=high`; with Python 3, `python3 scripts/check-docs.test.py` and `python3 scripts/check-docs.py`; and, after changing a workflow, `actionlint`. | Before you open a pull request, run the checks that CI runs, which are listed in one block. After you change a workflow under `.github/workflows/`, also run `actionlint`. |
 
@@ -243,15 +258,18 @@ the README keeps that name and defines it once in a full sentence.
 
 | Instead of | Write |
 |---|---|
-| the node, a node, in prose | the trading server |
+| the node, a node, in prose | the trading server; where a reader meets `node` in commands or output, the README keeps the word and defines it once |
 | a command, for what a client sends | an instruction or a request; a command is what the trading server records in its log |
 | a close, an add, a reversal | closing a position, adding to a position, reversing a position |
+| a fill opens, a close pays | the part of the trade that opens a position; the trader pays |
+| realised gain or loss | realised profit or loss; a winning or losing trade |
+| resting orders | working orders |
 | refused, takes an order | rejected, accepts an order |
 | in force, bound | current or that applies; limit or maximum |
 | the house | the house, defined once as the account that takes the other side of every trade |
 | epoch, period | staking period, reward period |
 | signer | signing key |
-| bps | basis points (bps), hundredths of a percent, defined once |
+| bps | basis points (bps), defined once in a sentence of its own: one basis point is a hundredth of a percent |
 | `from V59`, `since V90` | the rule as it is today; see [What never goes in a README](#what-never-goes-in-a-readme) |
 
 Product names stay as they are: MONKEY, USDC, Monkey Trading. A term the reader meets in commands or
@@ -269,9 +287,10 @@ replaced with a friendlier word.
 - Show a command with its real defaults, such as ports and paths, and name the setting or variable
   that overrides each. Where a default is in use on your machine, verify the command with
   overrides. Never stop or disturb whatever holds the default.
-- A README pull request's body ends with one line per command it ran and the result. It also names
-  any command it could not run, and why. That list is the evidence this skill's check asks for.
-- The list is the one exception to `agent-create-pr`'s rule against a test plan in the body.
+- The body of a pull request that changes a README ends with one line for each command that its
+  author ran, with the result. The body also names each command that the author could not run, and
+  why. That list is the evidence that this skill's check asks for.
+- That list is the one exception to `agent-create-pr`'s rule against a test plan in the body.
 - Put the expected result after the command, such as what prints, which port listens or which file
   appears.
 - Prefer the repository's `npm` scripts and the scripts in `scripts/` to long hand-written
@@ -294,7 +313,7 @@ disclaimer.
 ## When to update a README
 
 - A change that alters a command, script, default, port, path, prerequisite, environment variable
-  or what the page shows updates the README passage that states it, in the same PR.
+  or what the page shows updates the README passage that states it, in the same pull request.
 - A change that adds a section or demonstration updates "How it works" only if a reader's picture
   of the site changes. It then rewrites that passage rather than adding a paragraph.
 - A change to internals updates TSDoc comments, not the README.
@@ -305,13 +324,14 @@ disclaimer.
 - [ ] A reader can find their case from the headings alone.
 - [ ] Every command was run from a fresh clone, and its result is stated.
 - [ ] No sentence narrates history, a version transition, or how the project is run.
-- [ ] No issue, PR, decision or finding number appears.
-- [ ] No list of every file, alert, key or test.
+- [ ] No issue, pull request, decision or finding number appears.
+- [ ] The README has no list of every file, alert, key or test.
+- [ ] A rewritten README keeps every fact, figure and limit of the README it replaces.
 - [ ] Every number has a unit, and every claim is a mechanism or a measurement.
 - [ ] Each warning is stated once, where it applies.
 - [ ] Length is within the target, or the excess has moved to a linked document.
 - [ ] No sentence has more than 30 words, and no paragraph or list item runs past five lines.
 - [ ] Every sentence names its subject, and no "it", "its" or "this" leaves the reader to guess.
 - [ ] No sentence stacks conditions, chains facts with "and … so …", or compresses a condition into
-      an aside. No engine shorthand is used as a noun, and no sentence uses a contraction.
+  an aside. No engine shorthand is used as a noun, and no sentence uses a contraction.
 - [ ] Read it top to bottom as a stranger. Cut every sentence that reader would skip.
