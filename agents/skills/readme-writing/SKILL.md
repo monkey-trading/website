@@ -293,11 +293,11 @@ Product names stay as they are: MONKEY, USDC, Monkey Trading.
 - Show a command with its real defaults, such as ports and paths, and name the setting or variable
   that overrides each. Where a default is in use on your machine, verify the command with
   overrides. Never stop or disturb whatever holds the default.
-- The author of a pull request that changes a README lists in its body each command they ran, one
-  line per command, with the command's result. The list comes after the bullets of the body and
-  before the issue line. The body also names each command that the author could not run, and why.
-  The list of commands run is the evidence that this skill's check asks for, and the one exception
-  to `agent-create-pr`'s rule against a test plan.
+- The author of a pull request that changes a README lists in the pull request's body each command
+  they ran, one line per command, with the command's result. The list comes after the bullets of the
+  body and before the issue line. The body also names each command that the author could not run,
+  and why. The list of commands run is the evidence that this skill's check asks for, and the one
+  exception to `agent-create-pr`'s rule against a test plan.
 - Put the expected result after the command, such as what prints, which port listens or which file
   appears.
 - Prefer the repository's `npm` scripts and the scripts in `scripts/` to long hand-written
