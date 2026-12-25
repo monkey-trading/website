@@ -8,18 +8,7 @@ the other side of every trade, and the house's rules are public code.
 
 The site is a single page, rendered to static files when it is built. It explains how trading on
 Monkey Trading works. The platform's engine is the program that runs the platform's markets and
-accounts, and the trading server is a running instance of the engine. The site lets a visitor try,
-in the browser and on simulated data, the checks that the engine makes possible.
-
-Everything runs in the visitor's browser. The site has none of these:
-
-- a backend;
-- cookies;
-- storage in the browser;
-- analytics;
-- third-party scripts.
-
-The site's fonts are bundled when the site is built.
+accounts, and the site lets a visitor try the checks that the engine makes possible.
 
 ## Status
 
@@ -31,9 +20,23 @@ is live.
 | The page | Builds and runs as a static page |
 | Trading workspace | A simulation that sends no orders |
 | Price index, public log and replay demonstrations | Run in the browser on simulated data |
-| MONKEY distribution, operator handover and roadmap | Shown as plans, none of which is live |
+| MONKEY distribution and operator handover | Shown as plans, none of which is live |
+| Roadmap | Dated targets, each marked Done, In Progress or Todo |
 
 ## What the page shows
+
+Everything runs in the visitor's browser. The site has none of these:
+
+- a backend;
+- cookies;
+- storage in the browser;
+- analytics;
+- third-party scripts.
+
+The site's fonts are bundled when the site is built. The checks that the page demonstrates run in
+the browser, on simulated data.
+
+The trading server is a running instance of the engine.
 
 The page opens with a simulated trading workspace, which shows the markets, prices and positions of
 a sample account. The sections that follow describe the markets on offer and the trading rules:
@@ -54,10 +57,11 @@ Three interactive demonstrations show the checks the engine makes possible:
 - **Public accounting.** A simulated log lists each command in order, with the events that the
   command produced. Each command carries a running root, a keccak-256 hash that links the command to
   every command before it. Every twelve commands, the log adds a signed checkpoint that records the
-  running root. The checkpoint therefore fixes the log's history, and the state that the history
-  produces. The engine's own roots hash its whole state, rather than chaining its commands.
+  running root. Any change to an earlier command therefore changes the root that the checkpoint
+  records.
 - **Independent verification.** The browser replays a second simulated log. A state root is a
-  keccak-256 hash of the whole state, and the second log publishes one after each command. The
+  keccak-256 hash of the whole state, as the engine's own roots are, and the second log publishes
+  one after each command. The
   replay recomputes each state root, and compares the result with the published root. When you
   change a value in the second log, the replay stops at the first root that no longer matches.
 
@@ -68,9 +72,10 @@ the project's status are kept in [`src/lib/content.ts`](src/lib/content.ts). The
 ## Getting it
 
 You need Git, Node.js 24 and the npm that comes with it. The file [`.nvmrc`](.nvmrc) names that
-version of Node.js. The documentation check, described under Contributing, also needs Python 3. The
-header check under the production build needs curl. A change to a workflow also needs `actionlint`
-1.7.12, the version that CI pins.
+version of Node.js. The documentation check, described under Contributing, also needs Python 3.8 or
+later. The command that shows the security headers, under The production build, needs curl. Any
+current release of Git and of curl works. A change to a workflow also needs `actionlint` 1.7.12, the
+version that CI pins.
 
 ```shell
 git clone https://github.com/monkey-trading/website.git
@@ -115,14 +120,18 @@ origin only:
 - fonts;
 - connections.
 
-The policy also allows inline scripts and styles, and images given as data URIs. A nonce is a
-one-time value that marks a single inline script as allowed. A statically rendered page cannot carry
-a nonce, so the policy allows every inline script and style. The build also sends the other security
-headers set in [`next.config.ts`](next.config.ts). To see the headers, run:
+A nonce is a random value that a server generates for each response, and only the inline scripts
+that carry it may run. A statically rendered page is the same for every visitor, so it cannot carry
+a nonce. The policy therefore also allows inline scripts and styles, and images given as data URIs.
+The build also sends the other security headers set in [`next.config.ts`](next.config.ts). To see
+the headers, run:
 
 ```shell
 curl -sI http://localhost:3000/
 ```
+
+The command prints the response's headers, including `Content-Security-Policy` and the other
+security headers.
 
 ## Deploying it
 
@@ -159,8 +168,9 @@ python3 scripts/check-docs.py
 - `npm run lint` fails on any warning, and on a source file longer than 300 lines.
 - `npm run typecheck` generates Next.js's route types and then runs the TypeScript compiler.
 - `npm test` runs the unit tests with Vitest.
-- The audit check fails on every high or critical advisory that `npm audit` reports, except those
-  that an unexpired entry of `scripts/audit-exceptions.json` names. Its test runs first.
+- `node scripts/check-audit.mjs` fails on every high or critical advisory that `npm audit` reports.
+  An advisory passes only while an unexpired entry in `scripts/audit-exceptions.json` lists it.
+  `node --test scripts/check-audit.test.mjs` tests that check first.
 - The documentation check confirms that every relative link in `agents/` and in the root Markdown
   files resolves.
 - After you change a workflow under `.github/workflows/`, also run `actionlint`.

@@ -37,8 +37,8 @@ writing one. Note what it does:
 
 - **One line of identity** sits under the title: "Golang execution layer implementation of the
   Ethereum protocol." It has no adjectives and no pitch.
-- **Building** names its two prerequisites, Go 1.25 or later and a C compiler. It
-  then gives the build command, followed by a second command.
+- **Building** names its two prerequisites, Go 1.25 or later and a C compiler. It then gives the
+  build command, followed by a second command.
 - **Executables** is one table of each binary, what it is for, and an example invocation.
 - **Running** opens with concrete hardware requirements. It then walks the common cases in order of
   how many people have them. They are a full node on mainnet, then on a test network, then
@@ -195,13 +195,13 @@ Follow [writing-style](../../rules/writing-style.md) and [The standard](#the-sta
 A README is technical documentation for people, read top to bottom by someone who wants to
 understand. It is not a dense summary for a machine to parse.
 
-The standard is the one that the Monkey Trading console sets for its help text, and the page's own
-copy follows the same standard. The console is the web app in which traders trade on Monkey
+The standard is the one that the Monkey Trading console sets for its help text, and the website's
+own copy follows the same standard. The console is the web app in which traders trade on Monkey
 Trading. The console lives in a separate repository, and this skill restates the console's standard.
 
 Write as an experienced engineer or a broker's documentation team writes. Use complete, formal
-sentences that flow, one idea each, in the standard terms of the field. A native English speaker
-who reads the page once, from top to bottom, must understand every sentence.
+sentences that flow, one idea each, in the standard terms of the field. A native English speaker who
+reads the README once, from top to bottom, must understand every sentence.
 
 The owner's example, from the engine's API reference:
 
@@ -293,11 +293,11 @@ Product names stay as they are: MONKEY, USDC, Monkey Trading.
 - Show a command with its real defaults, such as ports and paths, and name the setting or variable
   that overrides each. Where a default is in use on your machine, verify the command with
   overrides. Never stop or disturb whatever holds the default.
-- The body of a pull request that changes a README lists each command that its author ran, one line
-  per command, with its result. The list comes after the bullets of the body and before the issue
-  line. The body also names each command that the author could not run, and why. The list of
-  commands run is the evidence that this skill's check asks for, and the one exception to
-  `agent-create-pr`'s rule against a test plan.
+- The author of a pull request that changes a README lists in its body each command they ran, one
+  line per command, with the command's result. The list comes after the bullets of the body and
+  before the issue line. The body also names each command that the author could not run, and why.
+  The list of commands run is the evidence that this skill's check asks for, and the one exception
+  to `agent-create-pr`'s rule against a test plan.
 - Put the expected result after the command, such as what prints, which port listens or which file
   appears.
 - Prefer the repository's `npm` scripts and the scripts in `scripts/` to long hand-written
@@ -314,8 +314,8 @@ State status as a short table or paragraph in the present tense:
 | Replay demonstration | Runs in the browser on simulated data |
 
 Say plainly what is simulated, what is planned, and what is not built. Keep the limits a reader
-must know, such as that the workspace sends no orders, in "How it works" rather than in a
-disclaimer.
+must know in "How it works", not in a disclaimer. One such limit is that the workspace sends no
+orders.
 
 ## When to update a README
 
