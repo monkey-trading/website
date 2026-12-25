@@ -5,8 +5,8 @@ Monkey Trading is a platform for trading contracts for difference against a hous
 account that takes the other side of every trade, and the house's rules are public code.
 
 The site is a single page, rendered to static files when it is built. It explains how trading on
-Monkey Trading works. The platform's engine is the program that runs its markets and accounts. The
-site lets a visitor try the engine's checks in the browser, on simulated data.
+Monkey Trading works. The platform's engine is the program that runs the platform's markets and
+accounts. The site lets a visitor try the engine's checks in the browser, on simulated data.
 
 Everything runs in the visitor's browser. The site has no backend, sets no cookies and stores
 nothing in the browser. It loads no analytics or third-party scripts, and its fonts are bundled when
@@ -31,19 +31,25 @@ how prices are set, which costs apply, and when positions are closed. The page t
 MONKEY tokens are distributed to traders, and how the operators who run the trading server are
 chosen and hand over to one another.
 
+The trading server is a running instance of the engine. It records each instruction that it
+processes in a public log, as a command. An order recorded as a command can still be rejected, for
+example when its market has no price. The state is the platform's markets and accounts, with their
+balances and positions. To replay a log is to apply its commands in order to an empty state.
+
 Three interactive demonstrations show the checks the engine makes possible:
 
 - **Reference pricing.** A simulated index takes the median of several venues' quotes. It stops
   quoting when too few venues remain. It also stops when their prices disagree by more than a set
   threshold.
-- **Public accounting.** A simulated log lists each command in order, with the events that it
-  produced. A command is an instruction that the trading server has accepted and recorded. Every
-  twelve commands, the log adds a signed checkpoint, which commits to the state by recording the
-  log's running root.
-- **Independent verification.** The browser replays a second simulated log from an empty state. A
-  state root is a keccak-256 hash of the whole state. The log publishes a state root after each
-  command. The replay recomputes each state root, and compares the result with the published root.
-  When you change a value in the log, the replay stops at the first root that no longer matches.
+- **Public accounting.** A simulated log lists each command in order, with the events that the
+  command produced. Each command carries a running root, a keccak-256 hash that links the command to
+  every command before it. Every twelve commands, the log adds a signed checkpoint, which commits to
+  the state by recording the running root. The engine's own roots hash its whole state, rather than
+  chaining its commands.
+- **Independent verification.** The browser replays a second simulated log. A state root is a
+  keccak-256 hash of the whole state, and the second log publishes one after each command. The
+  replay recomputes each state root, and compares the result with the published root. When you
+  change a value in the second log, the replay stops at the first root that no longer matches.
 
 The page ends with a roadmap of delivery targets. The page's statements of the trading rules and of
 the project's status are kept in [`src/lib/content.ts`](src/lib/content.ts). The engine's
@@ -51,8 +57,9 @@ the project's status are kept in [`src/lib/content.ts`](src/lib/content.ts). The
 
 ## Getting it
 
-You need Node.js 24 and npm. The file [`.nvmrc`](.nvmrc) names that version of Node.js. The
-documentation check, described under Contributing, also needs Python 3.
+You need Node.js 24 and the npm that comes with it. The file [`.nvmrc`](.nvmrc) names that version
+of Node.js. The documentation check, described under Contributing, also needs Python 3. A change to
+a workflow also needs `actionlint` 1.7.12, the version that CI pins.
 
 ```shell
 git clone https://github.com/monkey-trading/website.git
@@ -97,8 +104,9 @@ origin only:
 - fonts;
 - connections.
 
-The build also sends the other security headers set in [`next.config.ts`](next.config.ts). To see
-them, run:
+The policy also allows inline scripts and styles, because a statically rendered page cannot carry
+a nonce, and images given as data URIs. The build also sends the other security headers set in
+[`next.config.ts`](next.config.ts). To see the headers, run:
 
 ```shell
 curl -sI http://localhost:3000/
@@ -144,7 +152,7 @@ python3 scripts/check-docs.py
 
 Commit and pull request titles take the form `[<scopes>] Subject`, where the scopes are `site`,
 `workspace` and `agents`, for example `[site] Show the spread bands of each market`. A pull request
-merges only once CI passes. A maintainer must also have approved it.
+can merge only after CI passes. A maintainer must also approve the pull request.
 
 ## License
 

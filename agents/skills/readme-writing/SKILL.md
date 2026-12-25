@@ -1,15 +1,18 @@
 ---
 name: readme-writing
 description: >
-  Use before writing, rewriting or editing any README.md, the root README or a directory's. The
-  skill holds every README to the help-text standard of the Monkey Trading console. That standard
-  asks for complete, formal sentences that a native speaker understands on one reading, of at most
-  30 words each. The skill covers who a README is for, the order of its sections, the root and
-  directory templates, and what belongs in a README. It also covers what never does, such as
-  version history, file inventories, issue numbers and agent workflow. It gives the standard with
-  the owner's example and the words to use, how to state status and warnings, and the prose and
-  command rules. It ends with the check before a README lands. It is modelled on go-ethereum's
-  README, and overrides any older README template in another skill.
+  Use this skill before writing, rewriting or editing any README.md, whether the root README or a
+  directory's. The skill holds every README to the help-text standard of the Monkey Trading console.
+  That standard asks for complete, formal sentences that a native speaker understands on one
+  reading, of at most 30 words each.
+
+  The skill covers who a README is for, the order of its sections, the root and directory
+  templates, and what belongs in a README. It also covers what never belongs in a README, such as
+  version history, file inventories, issue numbers and agent workflow.
+
+  The skill gives the standard with the owner's example and the words to use, how to state status
+  and warnings, and the prose and command rules. It ends with the check before a README lands. It is
+  modelled on go-ethereum's README, and overrides any older README template in another skill.
 ---
 
 # Writing a README
@@ -62,7 +65,8 @@ Write for two readers, in this order:
    it. Everything they need for their case is under one heading, in the order they will do it.
 
 A maintainer who already knows the code is not the audience. Their reference is the code, its TSDoc
-comments, and `agents/AGENTS.md`.
+comments, and `agents/AGENTS.md`. The agent index is written for agents in a compressed style. Read
+it for facts, never for voice.
 
 ## What goes in a root README
 
@@ -88,17 +92,19 @@ Use these sections in this order, and leave out any that has nothing true to say
    - what the command does and the defaults it sets, such as ports, the data directory and which
      parts are mocked, in a few bullets;
    - how to tell it worked.
-7. **Talking to it.** Describe the interfaces a program uses, such as an API, a stream or a CLI.
+7. **Deploying it.** Where the project deploys, name the host, and the environment variables that
+   the deployment reads, with their defaults.
+8. **Talking to it.** Describe the interfaces a program uses, such as an API, a stream or a CLI.
    Give the options that turn them on and their defaults, and link the full reference.
-8. **Verifying it.** Include this section where the project makes trust claims. Give the exact
+9. **Verifying it.** Include this section where the project makes trust claims. Give the exact
    commands a reader runs to check each claim, and say what each check proves.
-9. **Contributing.** Say how to send a change, and give the coding conventions in a few bullets.
-   Give the commit and pull request title format with an example, and say what CI checks. Say that
-   a maintainer approves each pull request before it merges, and where to ask first about a large
-   change.
-10. **Security.** Give one line that points to `SECURITY.md` and says how to report privately, once
+10. **Contributing.** Say how to send a change, and give the coding conventions in a few bullets.
+    Give the commit and pull request title format with an example, and say what CI checks. Say that
+    a maintainer approves each pull request before it merges, and where to ask first about a large
+    change.
+11. **Security.** Give one line that points to `SECURITY.md` and says how to report privately, once
     the repository has one.
-11. **License.** Say which code is under which licence, and name the file that holds it.
+12. **License.** Say which code is under which licence, and name the file that holds it.
 
 The target length of a root README is what the sections above need, usually 100 to 300 lines. A
 README that passes 400 lines is carrying something that belongs in a linked document.
@@ -186,10 +192,11 @@ Follow [writing-style](../../rules/writing-style.md) and [The standard](#the-sta
 ## The standard
 
 A README is technical documentation for people, read top to bottom by someone who wants to
-understand. It is not a dense summary for a machine to parse. The standard is the one that the
-Monkey Trading console sets for its help text. The console is the web app in which traders trade on
-Monkey Trading. It lives in a separate repository, and this skill restates its standard in full.
-The page's own copy follows the same standard.
+understand. It is not a dense summary for a machine to parse.
+
+The standard is the one that the Monkey Trading console sets for its help text, and the page's own
+copy follows the same standard. The console is the web app in which traders trade on Monkey
+Trading. The console lives in a separate repository, and this skill restates the console's standard.
 
 Write as an experienced engineer or a broker's documentation team writes. Use complete, formal
 sentences that flow, one idea each, in the standard terms of the field. A native English speaker
@@ -225,10 +232,10 @@ knows, and say one thing.
   "(bps, hundredths of a percent)", as a sentence of its own.
 - **No colon chains.** A colon introduces a list or a table, never the second half of a sentence.
 - **No chains of facts.** Three facts joined by "and … so …" are three sentences.
-- **No engine shorthand as nouns.** Write "closing a position", not "a close", "an add", "a fill
-  opens" or "a reversal pays". Use the standard terms of the field, such as execution price,
-  realised profit, working orders, margin, exposure and close-out level, and those in
-  [Words to use](#words-to-use).
+- **No engine shorthand as nouns.** Never use engine shorthand such as "a close", "an add", "a fill
+  opens" or "a reversal pays". Use the replacements in [Words to use](#words-to-use), and the
+  standard terms of the field, such as execution price, realised profit, working orders, margin,
+  exposure and close-out level.
 - **Formal register.** Write "does not", "cannot" and "you would", never a contraction. Never write
   "we" or "I".
 - **Introduce each code identifier in a full sentence.** Keep the identifier a reader meets in
@@ -269,7 +276,7 @@ the README keeps that name and defines it once in a full sentence.
 | the house | the house, defined once as the account that takes the other side of every trade |
 | epoch, period | staking period, reward period |
 | signer | signing key |
-| bps | basis points (bps), defined once in a sentence of its own: one basis point is a hundredth of a percent |
+| bps | basis points (bps), defined once in a sentence of its own, such as "One basis point is a hundredth of a percent." |
 | `from V59`, `since V90` | the rule as it is today; see [What never goes in a README](#what-never-goes-in-a-readme) |
 
 Product names stay as they are: MONKEY, USDC, Monkey Trading. A term the reader meets in commands or
@@ -287,10 +294,11 @@ replaced with a friendlier word.
 - Show a command with its real defaults, such as ports and paths, and name the setting or variable
   that overrides each. Where a default is in use on your machine, verify the command with
   overrides. Never stop or disturb whatever holds the default.
-- The body of a pull request that changes a README ends with one line for each command that its
-  author ran, with the result. The body also names each command that the author could not run, and
-  why. That list is the evidence that this skill's check asks for.
-- That list is the one exception to `agent-create-pr`'s rule against a test plan in the body.
+- The body of a pull request that changes a README lists each command that its author ran, with the
+  result. The list comes after the bullets of the body and before the issue line. The body also
+  names each command that the author could not run, and why. The list of commands run is the
+  evidence that this skill's check asks for, and the one exception to `agent-create-pr`'s rule
+  against a test plan.
 - Put the expected result after the command, such as what prints, which port listens or which file
   appears.
 - Prefer the repository's `npm` scripts and the scripts in `scripts/` to long hand-written
@@ -312,8 +320,8 @@ disclaimer.
 
 ## When to update a README
 
-- A change that alters a command, script, default, port, path, prerequisite, environment variable
-  or what the page shows updates the README passage that states it, in the same pull request.
+- A change can alter a command, script, default, port, path, prerequisite or environment variable,
+  or what the page shows. The same pull request then updates the README passage that states it.
 - A change that adds a section or demonstration updates "How it works" only if a reader's picture
   of the site changes. It then rewrites that passage rather than adding a paragraph.
 - A change to internals updates TSDoc comments, not the README.
