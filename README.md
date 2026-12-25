@@ -34,7 +34,7 @@ Everything runs in the visitor's browser. The site has none of these:
 - analytics;
 - third-party scripts.
 
-The site's fonts are bundled when the site is built, and the page's demonstrations run on simulated
+The site's fonts are bundled when the site is built. The page's demonstrations run on simulated
 data.
 
 The trading server is a running instance of the engine. Each instruction that the trading server
@@ -60,7 +60,8 @@ Three interactive demonstrations show the checks the engine makes possible:
 - **Public accounting.** A simulated log lists each command in order, with the events that the
   command produced. Each command carries a running root, a keccak-256 hash that links the command to
   every command before it. Every twelve commands, the log adds a signed checkpoint that records the
-  running root, and so commits to every earlier command and to the state that they produce.
+  running root. The checkpoint thereby commits to every earlier command and to the state that they
+  produce.
 - **Independent verification.** The browser replays a second simulated log, which publishes a state
   root after each command. The replay recomputes each state root, and compares the result with the
   published root. When you change a value in the second log, the replay stops at the first root that
