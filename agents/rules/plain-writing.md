@@ -282,8 +282,8 @@ It is not a second copy of the module documentation.
 
 - **A Structure entry** says what the directory is for, the conventions that span it, and where its detail
   is. A crate's entry points to the crate's README and its Layout table rather than repeating them.
-- **A rule, a limit or a protocol version** belongs in the module documentation of the code that implements
-  it. The index names the module.
+- **A Structure entry states no rule, limit or protocol version.** Those belong in the module documentation of
+  the code that implements them. The index names the module.
 - **An entry stays under about 40 lines.** Past that, it is documenting modules.
 - **The Commands section** gives each command with one sentence on what it does and one on what it needs.
 - **The index carries no issue numbers and no history.**
