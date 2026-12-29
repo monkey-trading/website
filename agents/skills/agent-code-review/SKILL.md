@@ -229,8 +229,10 @@ class before the next round.
   - A round can end the loop when every Medium it accepts is a writing Medium. It must accept no
     Critical or High. The loop then ends once those Mediums are fixed and re-checked.
   - The re-check is one more review round, limited to the changed passages. A changed passage can be in a
-    file, the PR title or description, or a commit message. The round's reviewers check that each passage
-    keeps every fact and meets the standard.
+    file, the PR title or description, or a commit message. The re-check round also copies the `.pr.body` and
+    `.commits` that the round before it saved, as `.reviewed.pr.body` and `.reviewed.commits`. The round's
+    reviewers compare each rewritten passage with the text that it replaces. They check that each passage keeps
+    every fact and meets the standard.
   - A writing Medium that the re-check round accepts is fixed in turn. The owning agent then checks that last
     fix in current-agent mode, confirming that each changed passage keeps every fact, and records that
     check in the round log.

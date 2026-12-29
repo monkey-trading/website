@@ -41,31 +41,31 @@ initial-report format.
 
 ## Process
 
-Prepare one identical independent-review prompt per selected reviewer. It must
-name the absolute paths of [agents/AGENTS.md](../../../AGENTS.md),
-[development-checklist](../../../rules/development-checklist.md), and
-[severity](severity.md), resolved scope, captured diff location, and expected
-finding format. It must require the reviewer to read all three files, load every
-selected rule and implementation skill, walk every applicable checklist section,
-grade each finding with the severity guide, return only complete findings, and
-avoid all other review reports. Permit only the named instruction files, the captured diff, `.pr.body` and
-`.commits`, and the surrounding source needed at the recorded head SHA. Prohibit edits, Git mutations, tests,
-fixes, delegation, and output other than the requested report.
+Prepare one identical independent-review prompt per selected reviewer. It must name the absolute paths of
+[agents/AGENTS.md](../../../AGENTS.md), [development-checklist](../../../rules/development-checklist.md), and
+[severity](severity.md), resolved scope, captured diff location, and expected finding format. It must require
+the reviewer to read all three files, load every selected rule and implementation skill, walk every applicable
+checklist section, grade each finding with the severity guide, return only complete findings, and avoid all
+other review reports. Permit only the named instruction files, the captured diff, `.pr.body` and `.commits`,
+and the surrounding source needed at the recorded head SHA. In a re-check round, also permit
+`.reviewed.pr.body` and `.reviewed.commits`. Prohibit edits, Git mutations, tests, fixes, delegation, and
+output other than the requested report.
 
 Launch every reviewer in a **fresh** [ask-agent](../../ask-agent/SKILL.md) session concurrently after saving
 `.branch.diff` or `.pr.diff`. Give each reviewer only that captured diff, and `.pr.body` and `.commits` where
-they exist. The reviewer grades the text of `.pr.body` and `.commits` by plain-writing. Do not provide a
-session ID, current-conversation context, or another agent's output. Each requested level launches two
-independent review processes: one Claude and one Codex. Save each response as `initial-<reviewer>.md`. Name
-each `<reviewer>` `<provider>-<level>`, for example `claude-high` or `codex-low`.
+they exist. The reviewer grades the text of `.pr.body` and `.commits` by plain-writing. A re-check round also
+gives each reviewer `.reviewed.pr.body` and `.reviewed.commits`, the text that the round before it reviewed.
+Do not provide a session ID, current-conversation context, or another agent's output. Each requested level
+launches two independent review processes: one Claude and one Codex. Save each response as
+`initial-<reviewer>.md`. Name each `<reviewer>` `<provider>-<level>`, for example `claude-high` or
+`codex-low`.
 
-After all independent reviews complete, resume every reviewer's own session
-concurrently. Give it the source diff, `.pr.body` and `.commits` where they exist, and every
-`initial-<other-reviewer>.md`, but never its own report as a file. Require a `Confirmed`, `Rejected`, or
-`Needs context` verdict with precise source evidence for every externally
-reported finding. Apply the same read-only access scope as the independent
-prompt. It may add only a newly observed **high-confidence** finding.
-Save the response as `validation-<reviewer>.md`.
+After all independent reviews complete, resume every reviewer's own session concurrently. Give it the source
+diff, `.pr.body` and `.commits` where they exist, and every `initial-<other-reviewer>.md`, but never its own
+report as a file. A re-check round's validators also get `.reviewed.pr.body` and `.reviewed.commits`. Require
+a `Confirmed`, `Rejected`, or `Needs context` verdict with precise source evidence for every externally
+reported finding. Apply the same read-only access scope as the independent prompt. It may add only a newly
+observed **high-confidence** finding. Save the response as `validation-<reviewer>.md`.
 
 Every Codex reviewer validates every Claude report and every Claude reviewer
 validates every Codex report. When multiple levels are requested, same-family
