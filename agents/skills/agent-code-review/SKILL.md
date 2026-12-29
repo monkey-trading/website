@@ -56,7 +56,12 @@ review_args=("$review_base_sha...$review_head_sha")
 # For a requested path subset, append with: review_args+=(-- "${requested_paths[@]}")
 git diff "${review_args[@]}" > <run-dir>/.branch.diff
 git diff --stat "${review_args[@]}" > <run-dir>/.branch.stat
+git log --right-only --format='%B' "${review_args[0]}" > <run-dir>/.commits
 ```
+
+When the branch has a PR, save its title and description as `<run-dir>/.pr.body` with
+`gh pr view <branch> --json title,body --jq '.title + "\n\n" + .body'`, because the review grades their text
+by plain-writing. When the PR does not exist yet, save the title and body drafted for it instead.
 
 For PR scope:
 
@@ -65,12 +70,14 @@ gh pr view <pr> --json number,title,baseRefName,headRefName,headRefOid,headRepos
   > <run-dir>/.pr.json
 gh pr diff <pr> > <run-dir>/.pr.diff
 gh pr diff <pr> --name-only > <run-dir>/.pr.files
+gh pr view <pr> --json title,body --jq '.title + "\n\n" + .body' > <run-dir>/.pr.body
+gh pr view <pr> --json commits --jq '.commits[] | .messageHeadline + "\n\n" + .messageBody' > <run-dir>/.commits
 ```
 
-Record `scope.md`: scope type, mode, review levels, range and paths, base ref, resolved SHAs, diff
-and stat paths, and the commands that created them. In branch scope, read surrounding source from
-the recorded head SHA (`git show "$review_head_sha:<path>"`), not the live worktree. In PR scope,
-read it from a local checkout at the recorded head SHA; ask before fetching that SHA.
+Record `scope.md`: scope type, mode, review levels, range and paths, base ref, resolved SHAs, the paths of the
+diff, the stat, `.pr.body` and `.commits`, and the commands that created them. In branch scope, read
+surrounding source from the recorded head SHA (`git show "$review_head_sha:<path>"`), not the live worktree.
+In PR scope, read it from a local checkout at the recorded head SHA, and ask before fetching that SHA.
 
 ## Review
 
@@ -97,9 +104,9 @@ Write `code-review-final.md` with accepted findings only, grouped under `## Crit
 - **Reported by:** Current agent | `<reviewer>`; list every reporting reviewer
 - **Validated by:** Current agent | `<reviewer>: Confirmed | Rejected | Needs context`; list every validator
 - **File(s):** `<path>:<line>` (or `<path>:<start>-<end>`)
-- **Issue:** 1-3 sentences.
+- **Issue:** 1-3 complete sentences, by plain-writing.
 - **Scenario:** the sequence of events that triggers it, or `n/a` for a style finding.
-- **Suggested fix:** 1-3 sentences.
+- **Suggested fix:** 1-3 complete sentences, by plain-writing.
 ```
 
 ## Completion report
@@ -173,15 +180,16 @@ fixes its class, not only the cited instance:
    branch writes them; a subagent returns its invariant and sites to that agent. A new branch
    starts with none ([git-workflow](../../rules/git-workflow.md#branches)).
 
-Every round still reviews the full diff; the recorded invariants add to what it checks and never
-narrow it.
+Every round still reviews the full diff, except the re-check of a round's writing Mediums, which reviews only
+the changed passages. The recorded invariants add to what a round checks and never narrow it.
 
 ## The review loop
 
-A PR is marked ready through review rounds, numbered from the first on its branch. Each round runs
-this skill in multi-agent mode at `medium` or higher over the PR's full diff
-([agent-create-pr](../agent-create-pr/SKILL.md#before-a-pr-is-ready-for-review)), and every
-accepted Critical, High, and Medium finding is fixed by class before the next round.
+A PR is marked ready through review rounds, numbered from the first on its branch. Each round runs this
+skill in multi-agent mode at `medium` or higher
+([agent-create-pr](../agent-create-pr/SKILL.md#before-a-pr-is-ready-for-review)). Each round reviews the PR's
+full diff, except the writing re-check below. Every accepted Critical, High, and Medium finding is fixed by
+class before the next round.
 
 - **The round log is the count.** The branch's fix notes
   ([Fixing an accepted finding](#fixing-an-accepted-finding)) open with a round log: one line per
@@ -194,23 +202,42 @@ accepted Critical, High, and Medium finding is fixed by class before the next ro
   [Before a PR is ready for review](../agent-create-pr/SKILL.md#before-a-pr-is-ready-for-review)
   holds, `ci-passed` green on that commit included; the remaining Lows and Nits go in the report
   to the owner, not into new commits.
-- **A later change reopens the loop.** Any change to the PR's diff — code, config, docs, or rules
-  alike — after the loop ends, on a clean round or on the owner's downgrade, moves the PR back to
-  draft and reopens the loop: a fix for a failed check or dev scenario, a fix for a review comment
-  on a ready PR, a change the user asks for, or a rebase that is not mechanical. A rebase onto
-  `main` is mechanical when every commit applies without a conflict, `git range-diff` from the
-  reviewed commits to the rebased ones shows no patch changed, and nothing it brings in from
-  `main` changes how the PR's changes behave; the rebased commit then stands in for the reviewed
-  one.
+- **A later change reopens the loop.** Any change to the PR's diff after the loop ends moves the PR back to
+  draft and reopens the loop, whichever way the loop ended. The change may be to code, config, docs or rules.
+  After a mechanical rebase, the rebased commit stands in for the reviewed one. Changes that reopen the loop
+  include:
+  - a fix for a failed check or dev scenario;
+  - a fix for a review comment on a ready PR;
+  - a change the user asks for;
+  - a rebase that is not mechanical. A rebase onto `main` is mechanical when all of these hold:
+    - every commit applies without a conflict;
+    - `git range-diff` from the reviewed commits to the rebased ones shows no patch changed;
+    - nothing the rebase brings in from `main` changes how the PR's changes behave.
 - **Critical and High have no round cap.** Keep fixing and re-reviewing until a round accepts none.
-- **Mediums get at most three rounds.** If any round numbered 3 or later — including one in a
-  reopened loop — ends with no Critical or High but with Mediums remaining, stop. Report the
-  remaining Mediums to the owner, each with its title, `file:line`, and scenario, and ask for
-  consent to downgrade them to Low. With that consent, record each downgraded finding in the fix
-  notes, after the round log, with its title, `file:line`, scenario, and the round it was
-  downgraded in; mark the PR ready on that round's commit under the same conditions as after a
-  clean round, with no further changes to its diff; and list the downgraded findings in the report
-  to the owner. Without it, wait for the owner's direction.
+- **Mediums get at most three rounds.** A round numbered 3 or later can end with no Critical or High but with
+  Mediums remaining. Fix that round's writing Mediums as the next bullet says, then stop. Report that round's
+  other remaining Mediums to the owner, each with its title, `file:line`, and scenario, and ask for consent to
+  downgrade them to Low. With that consent, record each downgraded finding in the fix notes, after the round
+  log, with its title, `file:line`, scenario, and the round it was downgraded in. When the round accepted no
+  writing Medium, mark the PR ready on that round's commit. When it accepted one, the next bullet says on
+  which commit the PR is marked ready. Either way, the conditions after a clean round apply, and the diff
+  takes no other changes. List the downgraded findings in the report to the owner. Without that consent,
+  wait for the owner's direction. The rule also applies to a round in a reopened loop.
+- **A writing Medium is fixed in the PR at any round.** A writing Medium is a Medium that breaks
+  plain-writing. It is fixed in the PR in every round, including round 3 and every later round, and it is
+  never downgraded.
+  - A round can end the loop when every Medium it accepts is a writing Medium. It must accept no
+    Critical or High. The loop then ends once those Mediums are fixed and re-checked.
+  - The re-check is one more review round, limited to the changed passages. A changed passage can be in a
+    file, the PR title or description, or a commit message. The round's reviewers check that each passage
+    keeps every fact and meets the standard.
+  - A writing Medium that the re-check round accepts is fixed in turn. The owning agent then checks that last
+    fix in current-agent mode, confirming that each changed passage keeps every fact, and records that
+    check in the round log.
+  - The PR is marked ready on the commit that holds the last fix, once `ci-passed` is green on it. When the
+    last fix changes only the PR title or description, the PR is marked ready on the commit that the re-check
+    round reviewed. That commit also needs a green `ci-passed`. Each round and fix is recorded in the round
+    log.
 - **A downgrade stays while the finding does.** A later round that finds a recorded downgraded
   finding again, with the same scenario and no greater impact, grades it Low and does not raise it
   as Medium again. When a later change widens its scenario or raises its impact, the round grades
@@ -219,8 +246,9 @@ accepted Critical, High, and Medium finding is fixed by class before the next ro
 ## Non-negotiable rules
 
 - Walk every applicable checklist section; name any you could not walk under `Not verified`.
-- Every finding is evidenced in code, config, or tests at the recorded head, and every finding but
-  a style one names the scenario that triggers it; a finding with no reachable scenario is dropped.
+- Every finding is evidenced in code, config, tests, the PR title or description, or a commit message at the
+  recorded head. Every finding but a style one names the scenario that triggers it. A finding with no
+  reachable scenario is dropped.
 - A safety or process rule violation is at least High and an active bypass is Critical; any
   other rule or skill is graded by its impact, per the severity guide.
 - Local Markdown only: never post a review comment, and never apply a suggested fix without an

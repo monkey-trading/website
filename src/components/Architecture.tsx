@@ -1,6 +1,9 @@
 "use client";
 
-/** The intended single-active-operator architecture, animated through the shared motion store. */
+/**
+ * This module shows the intended architecture, in which a single operator is active at a time. The
+ * animation runs through the shared motion store.
+ */
 
 import { useState } from "react";
 
@@ -14,7 +17,10 @@ const EXECUTION = [
   { label: "Onchain custody", heading: "Daily settlement", detail: "The vault releases withdrawals after daily state verification.", code: "04 / SETTLE" },
 ] as const;
 
-/** Execution, custody and succession remain readable with the animation paused. */
+/**
+ * Renders the architecture section. Execution, custody and succession remain readable while the
+ * animation is paused.
+ */
 export function Architecture() {
   const [enabled, setEnabled] = useMotion();
   const [step, setStep] = useState(0);

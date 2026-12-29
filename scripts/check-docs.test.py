@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for check-docs.py: each case builds a git repository and runs the check in it."""
+"""Tests check-docs.py. Each case builds a git repository and runs the check in it."""
 
 import os
 import subprocess
@@ -175,8 +175,9 @@ ___
   ```
 """
 
-# Thirty-seven relative links in six pages: the index's thirty-five, the README's, and one in a
-# page read through its symlink. The ignored and the out-of-scope pages are not read.
+# The valid repository has thirty-seven relative links in six pages. They are the index's
+# thirty-five, the README's one, and one in a page read through its symlink. The ignored and the
+# out-of-scope pages are not read.
 VALID = {
     ".gitignore": "/agents/.processes/\n",
     "LICENSE": "",
@@ -206,7 +207,7 @@ def unreadable(where):
     return f"{where}: a link the check cannot read"
 
 
-# name: (files, symlinks, files deleted after staging, errors)
+# Each failure case maps its name to (files, symlinks, files deleted after staging, errors).
 FAILURES = {
     "missing file": (
         {"agents/AGENTS.md": "# Index\n\n[rule](rules/none.md)\n"},
@@ -541,7 +542,10 @@ FAILURES = {
 
 
 def run_check(files, symlinks, deleted=(), stage=True, cwd="."):
-    """Build a repository, stage it as CI's checkout tracks it unless told not to, and check it."""
+    """Build a repository and run the check in it.
+
+    The files are staged as CI's checkout tracks them, unless `stage` is false.
+    """
     with tempfile.TemporaryDirectory() as root:
         git = ["git", "-C", root]
         subprocess.run([*git, "init", "-q"], check=True, capture_output=True, env=ENV)

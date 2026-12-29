@@ -1,16 +1,22 @@
-/** Tests for what the hero's index panel draws: venue rows and the number line's window. */
+/**
+ * Tests what the index panel of the page's reference-pricing section draws, which is the venue rows and the
+ * number line's window.
+ */
 
 import { describe, expect, it } from "vitest";
 
 import { freshMedian, freshRange, initialView, linePosition, nextView, sparkline, venueRows } from "./index-view";
 import { computeIndex, SIM_RULES, type Quotes, type SimFrame } from "./price-index";
 
-/** A frame at time `now` for three `[mid, ts]` quotes, priced by the simulation's rules. */
+/** Returns a frame at time `now` for three quotes, priced by the simulation's rules. */
 function frame(quotes: Quotes, now = 5_000): SimFrame {
   return { tick: now / 250, now, quotes, index: computeIndex(quotes, SIM_RULES, now), history: [] };
 }
 
-/** Quotes from Bitstamp, Coinbase, and Kraken at 5,000 ms, Kraken's at `kTs`. */
+/**
+ * Returns quotes from Bitstamp, Coinbase and Kraken, each with a timestamp of 5,000 ms. Kraken's
+ * quote has the timestamp `kTs` instead.
+ */
 const q = (b: number, c: number, k: number, kTs = 5_000): Quotes => ({
   coinbase: { mid: c, ts: 5_000 },
   kraken: { mid: k, ts: kTs },
@@ -19,7 +25,8 @@ const q = (b: number, c: number, k: number, kTs = 5_000): Quotes => ({
 
 describe("venueRows", () => {
   it("gives fresh venues their truncated distance from the median, in tenths of a bp", () => {
-    // Median 100,000.00; +13.00 is +1.3 bps, and -9.99 is -0.999 bps, truncated to -0.9.
+    // The median is 100,000.00. An offset of +13.00 is +1.3 bps, and -9.99 is -0.999 bps, which
+    // truncates to -0.9.
     expect(venueRows(frame(q(10_001_300, 10_000_000, 9_999_001)))).toEqual([
       { venue: "coinbase", fresh: true, offsetTenthBps: 0, apart: false },
       { venue: "kraken", fresh: true, offsetTenthBps: -9, apart: false },
@@ -28,7 +35,7 @@ describe("venueRows", () => {
   });
 
   it("measures from the median of the fresh quotes and leaves a stale venue without a distance", () => {
-    // Kraken is 1,001 ms old; the median of the other two is their midpoint, 100,005.00.
+    // Kraken's quote is 1,001 ms old. The median of the other two quotes is their midpoint, 100,005.00.
     expect(venueRows(frame(q(10_001_000, 10_000_000, 1, 3_999)))).toEqual([
       { venue: "coinbase", fresh: true, offsetTenthBps: -4, apart: false },
       { venue: "kraken", fresh: false, offsetTenthBps: null, apart: false },
@@ -37,11 +44,12 @@ describe("venueRows", () => {
   });
 
   it("marks venues apart only while the market has no price", () => {
-    // 42 bps apart: no price, and Coinbase is 41.9 bps from the median, past half the 25 bps limit.
+    // The quotes are 42 bps apart, so there is no price. Coinbase is 41.9 bps from the median, which is
+    // past half the 25 bps limit.
     const divergent = frame(q(10_000_000, 10_042_000, 10_000_100));
     expect(divergent.index.status).toBe("divergent");
     expect(venueRows(divergent).map((r) => r.apart)).toEqual([true, false, false]);
-    // 20 bps apart is within the limit, so nothing is apart even though Coinbase is far out.
+    // Quotes 20 bps apart are within the limit. Nothing is marked apart, even though Coinbase is far out.
     const priced = frame(q(10_000_000, 10_020_000, 10_000_100));
     expect(priced.index.status).toBe("price");
     expect(venueRows(priced).map((r) => r.apart)).toEqual([false, false, false]);
@@ -73,9 +81,10 @@ describe("the number line", () => {
   it("eases toward the median and toward a zoom that fits the widest quote", () => {
     const wide = frame(q(10_000_000, 10_042_000, 10_000_100));
     const next = nextView(view, wide);
-    // The median is 100,001.00: the anchor moves 30% of the 100.00 gap.
+    // The median is 100,001.00. The anchor moves 30% of the 1.00 gap from 100,000.00.
     expect(next.anchor).toBe(10_000_030);
-    // Coinbase sits about 41.97 bps out, so the zoom heads for 58.8 bps; 35% of the way from 10 is about 27.
+    // Coinbase sits about 41.97 bps out, so the zoom heads for 58.8 bps. Moving 35% of the way there
+    // from 10 gives about 27.
     expect(next.halfBps).toBeCloseTo(27.07, 1);
   });
 
@@ -87,7 +96,7 @@ describe("the number line", () => {
 describe("sparkline", () => {
   it("right-aligns the history, splits it at each run with no price, and spans the price range", () => {
     const drawn = sparkline([10_000_000, 10_001_000, null, null, 10_000_500], 8, 40);
-    // Five values in eight slots start at slot 3; the range is 10.00 with 5.00 of headroom each side.
+    // Five values in eight slots start at slot 3. The range is 10.00, with 5.00 of headroom on each side.
     expect(drawn).toEqual({
       segments: [
         { start: 3, points: "3,30.00 4,10.00" },

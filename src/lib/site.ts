@@ -1,6 +1,9 @@
-/** Links, contact, and identity for the site, and the canonical origin from the build environment. */
+/**
+ * This module holds the site's links, contact details and identity. It also reads the canonical
+ * origin from the build environment.
+ */
 
-/** The Telegram community: every "join" link on the site points here. */
+/** The Telegram community. Every "join" link on the site points to this address. */
 export const TELEGRAM_URL = "https://t.me/monkeytrading0x";
 
 export const GITHUB_URL = "https://github.com/0xjevons/monkeytrading";
@@ -14,8 +17,13 @@ export const SITE_DESCRIPTION =
   "Read how pricing, margin, MONKEY distribution and operator handover work.";
 
 /**
- * The canonical origin for metadata, the sitemap, and robots: `SITE_URL` when set, else the Vercel
- * project's production domain, else local development. Read on the server only.
+ * Returns the canonical origin for the metadata, the sitemap and the robots file. The origin is the
+ * first of these that applies:
+ * - `SITE_URL`, when it is set
+ * - the Vercel project's production domain, when it is set
+ * - the local development address
+ *
+ * The origin is read on the server only.
  * Error cases:
  * - `SITE_URL`, or the Vercel domain, is not a bare http(s) origin, so a bad value fails the build
  */
@@ -28,9 +36,11 @@ export function siteUrl(): string {
 }
 
 /**
- * `value` as an origin with no trailing slash, such as `https://example.com`.
+ * Returns `value` as an origin with no trailing slash, such as `https://example.com`.
  * Error cases:
- * - not a URL, not http or https, or carrying credentials, a path, a query, or a fragment
+ * - `value` is not a URL
+ * - `value` is not http or https
+ * - `value` carries credentials, a path, a query or a fragment
  */
 function origin(value: string, name: string): string {
   let url: URL;

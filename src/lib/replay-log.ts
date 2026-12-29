@@ -1,4 +1,7 @@
-/** The replay demo's published log, its roots, and the edits a visitor can make to it. */
+/**
+ * This module holds the replay demo's published log, the log's roots, and the edits a visitor can
+ * make to the log.
+ */
 
 import type { Command, LogEntry } from "./replay";
 
@@ -16,7 +19,7 @@ export interface Tamper {
 const A = "0x00a1";
 const B = "0x00b2";
 
-/** The demo's published log: each command with the state root published after it. */
+/** The demo's published log. Each entry holds a command and the state root published after it. */
 export const DEMO_LOG: readonly LogEntry[] = [
   {
     seq: 1,
@@ -75,7 +78,7 @@ export const DEMO_LOG: readonly LogEntry[] = [
   },
 ];
 
-/** Edits a visitor can make to the log. Each changes one value and leaves the published roots alone. */
+/** The edits a visitor can make to the log. Each edit changes one value and leaves the published roots alone. */
 export const TAMPERS: readonly Tamper[] = [
   {
     id: "deposit",
@@ -107,12 +110,12 @@ export const TAMPERS: readonly Tamper[] = [
   },
 ];
 
-/** `log` with `tamper` applied to its command; the published roots are unchanged. */
+/** Returns `log` with `tamper` applied to the command at `tamper.seq`. The published roots are unchanged. */
 export function tamperLog(log: readonly LogEntry[], tamper: Tamper): LogEntry[] {
   return log.map((entry) => (entry.seq === tamper.seq ? { ...entry, command: tamper.edit(entry.command) } : entry));
 }
 
-/** A BTC-USD prices command with each venue's quote, in cents. */
+/** Returns a BTC-USD prices command with each venue's quote, in cents. */
 function prices(coinbase: number, kraken: number, bitstamp: number): Command {
   return { type: "prices", market: "BTC-USD", quotes: { coinbase, kraken, bitstamp } };
 }

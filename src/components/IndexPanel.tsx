@@ -1,6 +1,9 @@
 "use client";
 
-/** The hero's simulated BTC-USD index: three venues, the median between them, and when there is none. */
+/**
+ * This module renders the simulated BTC-USD index of the page's reference-pricing section. The panel
+ * shows three venues, the median between them, and when the index has no price.
+ */
 
 import { useState, type ReactNode } from "react";
 
@@ -22,7 +25,10 @@ import { MotionToggle, useMotion, useTicker } from "./motion";
 
 const GRID = "grid grid-cols-[1fr_auto_4.25rem_auto] gap-x-3 @[30rem]:grid-cols-[1fr_auto_5rem_6rem_4.5rem]";
 
-/** The panel: a venue table, the number line, the index with its history, and a pause control. */
+/**
+ * Renders the panel. The panel holds a venue table, the number line, the index with its history, and
+ * a pause control.
+ */
 export function IndexPanel() {
   const [sim] = useState(() => createIndexSim(SEED));
   const [{ frame, view }, setState] = useState(() => ({ frame: sim.initial, view: initialView(sim.initial) }));
@@ -184,7 +190,7 @@ export function IndexPanel() {
 }
 
 /**
- * The line under the index that says why it has, or has no, price.
+ * Returns the line under the index that says why the index has a price, or why it has none.
  * Error cases:
  * - an index status outside `IndexOutcome`
  */
@@ -205,8 +211,8 @@ function indexNote(index: IndexOutcome): string {
 }
 
 /**
- * Moves its children `at` percent along the line beneath it with a transform, so only the
- * compositor works on each tick.
+ * Moves its children `at` percent along the line beneath the slide, using a transform. Only the
+ * compositor then works on each tick.
  */
 function Slide({ at, children }: { at: number; children: ReactNode }) {
   return (
@@ -219,7 +225,7 @@ function Slide({ at, children }: { at: number; children: ReactNode }) {
   );
 }
 
-/** The index over recent ticks, with the stretches that had no price shaded. */
+/** Renders the index over recent ticks, with the stretches that had no price shaded. */
 function Sparkline({ history }: { history: (number | null)[] }) {
   const height = 40;
   const { segments, gaps } = sparkline(history, SIM_HISTORY, height);

@@ -1,6 +1,7 @@
-// Fails on every high or critical advisory in `npm audit` except those an unexpired entry of
-// audit-exceptions.json names. An entry covers a package only when every high or critical
-// advisory reaching it, through its `via` chain, is an excepted one.
+// This script fails on every high or critical advisory that `npm audit` reports. The exceptions
+// are the advisories that an unexpired entry of audit-exceptions.json lists. An entry covers a
+// package only when every high or critical advisory that reaches the package, through its `via`
+// chain, is an excepted one.
 import { readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import process from "node:process";
@@ -28,7 +29,7 @@ export function entryProblems(exceptions) {
   return problems;
 }
 
-/** The ids of the high or critical advisories a package's `via` chain reaches. */
+/** Returns the ids of the high or critical advisories that a package's `via` chain reaches. */
 function severeAdvisories(vulnerabilities, name, seen = new Set()) {
   const ids = new Set();
   if (seen.has(name)) return ids;
@@ -44,8 +45,8 @@ function severeAdvisories(vulnerabilities, name, seen = new Set()) {
 }
 
 /**
- * Checks `npm audit --json` output against the exceptions on `today` (YYYY-MM-DD).
- * Returns the failures and the notes to print.
+ * Checks the output of `npm audit --json` against the exceptions on `today`, a date in YYYY-MM-DD
+ * form. Returns the failures and the notes to print.
  */
 export function evaluate(audit, exceptions, today) {
   const failures = entryProblems(exceptions);
@@ -78,7 +79,7 @@ export function evaluate(audit, exceptions, today) {
 function main() {
   const file = fileURLToPath(new URL("./audit-exceptions.json", import.meta.url));
   const { exceptions } = JSON.parse(readFileSync(file, "utf8"));
-  // npm exits non-zero when it finds advisories; the report is still on stdout.
+  // npm exits with a non-zero status when it finds advisories. The report is still on stdout.
   const run = spawnSync("npm", ["audit", "--json"], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
   let audit;
   try {

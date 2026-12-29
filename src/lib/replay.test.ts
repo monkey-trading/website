@@ -1,4 +1,7 @@
-/** Tests for the replay demo: replaying the published log, tampering with it, and state roots. */
+/**
+ * Tests the replay demo. The tests cover replaying the published log, tampering with the log, and
+ * state roots.
+ */
 
 import { describe, expect, it } from "vitest";
 
@@ -21,7 +24,7 @@ describe("replay", () => {
     if (result.ok) return;
     expect(result.kind).toBe("mismatch");
     expect(result.divergedAt).toBe(tamper.seq);
-    // It stops at the first mismatch, after every earlier root matched.
+    // The replay stops at the first mismatch, after every earlier root has matched.
     expect(result.steps).toHaveLength(tamper.seq);
     expect(result.steps.slice(0, -1).every((s) => s.matches)).toBe(true);
     const last = result.steps[result.steps.length - 1];
@@ -74,7 +77,8 @@ describe("state roots", () => {
   });
 
   it("is keccak-256 of the canonical encoding", () => {
-    // keccak-256 (not SHA3-256) of '{"accounts":{},"last_seq":null,"markets":{}}', computed with an independent tool.
+    // The expected root is keccak-256 of '{"accounts":{},"last_seq":null,"markets":{}}', computed with
+    // an independent tool. The hash is keccak-256, not SHA3-256.
     expect(stateRoot(emptyState())).toMatch(ROOT);
     expect(stateRoot(emptyState())).toBe("0x81f74f13951f9ad2a0a9e40a3f2cdb1485f8b9971764e35f01232cda12d1a8e5");
   });

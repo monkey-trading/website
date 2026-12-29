@@ -38,8 +38,8 @@ jobs:
           "$RUNNER_TEMP/actionlint"
 
   # Checks that every relative Markdown link under agents/ and in the root *.md files resolves to
-  # a file or directory in the repository, and that AGENTS.md and CLAUDE.md, when present, are
-  # symlinks to agents/AGENTS.md.
+  # a file or directory in the repository. Also checks that AGENTS.md and CLAUDE.md, when present,
+  # are symlinks to agents/AGENTS.md.
   docs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -52,7 +52,7 @@ jobs:
       - name: Check docs
         run: python3 scripts/check-docs.py
 
-  # ESLint, including jsx-a11y strict and the 300-line cap per source file.
+  # Runs ESLint, including the strict jsx-a11y rules and the cap of 300 lines per source file.
   lint:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -84,7 +84,7 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
-  # The vitest unit tests under src/.
+  # Runs the vitest unit tests under src/.
   test:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -100,7 +100,7 @@ jobs:
       - name: Unit tests
         run: npm test
 
-  # The production build, which also prerenders every route.
+  # Runs the production build, which also prerenders every route.
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -116,8 +116,8 @@ jobs:
       - name: Build
         run: npm run build
 
-  # Fails on any high or critical advisory in the dependency tree the lockfile pins, except those
-  # an unexpired entry of scripts/audit-exceptions.json names.
+  # Fails on any high or critical advisory in the dependency tree that the lockfile pins. The
+  # exceptions are the advisories that an unexpired entry of scripts/audit-exceptions.json lists.
   audit:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -133,8 +133,8 @@ jobs:
       - name: Audit dependencies
         run: node scripts/check-audit.mjs
 
-  # The one CI check branch rules require: it passes only when every job above succeeded, so each
-  # new job must be added to `needs`.
+  # This job is the one CI check that the branch rules require. It passes only when every job above
+  # succeeded, so each new job must be added to `needs`.
   ci-passed:
     if: always()
     needs: [workflows, docs, lint, typecheck, test, build, audit]

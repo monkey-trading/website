@@ -1,9 +1,9 @@
-/** Small mechanism diagrams for every substantive trading rule. */
+/** This module draws a small diagram of the mechanism behind every substantive trading rule. */
 
 import type { RuleKind } from "@/lib/content";
 import { unreachable } from "@/lib/unreachable";
 
-/** A static explanatory figure; its text equivalent sits directly below it. */
+/** Renders a static explanatory figure. The figure's text equivalent sits directly below the figure. */
 export function RuleVisual({ kind }: { kind: RuleKind }) {
   return (
     <svg viewBox="0 0 320 86" aria-hidden="true" className="h-auto w-full text-fg-2 [&_text]:fill-current [&_text]:font-mono [&_text]:text-[10px]">
@@ -82,7 +82,7 @@ function Diagram({ kind }: { kind: RuleKind }) {
   }
 }
 
-/** A labelled state in the compact process diagrams. */
+/** Renders a labelled state in the compact process diagrams. */
 function Box({ x, width, label }: { x: number; width: number; label: string }) {
   return <g><rect x={x} y="22" width={width} height="38" rx="4" fill="var(--color-ink-2)" stroke="var(--color-line-2)" /><text x={x + width / 2} y="45" textAnchor="middle">{label}</text></g>;
 }

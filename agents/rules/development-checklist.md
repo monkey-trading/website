@@ -313,7 +313,9 @@ Vercel.
 - Names come from the design or issue vocabulary, spelled out (`divergenceBps`, not `d` or
   `data`). A constant or variable whose name no longer describes its use gets a new name, not a new
   use.
-- Comments are terse and describe current behavior ([code-comments](code-comments.md)).
+- Comments describe current behavior in complete, plain sentences ([code-comments](code-comments.md),
+  [plain-writing](plain-writing.md)). The documentation section below says how a comment that breaks
+  plain-writing is graded.
 
 ## 17. Docs and indexes
 
@@ -321,6 +323,12 @@ Vercel.
   variables, or behavior ([keep-agents-index-in-sync](keep-agents-index-in-sync.md))? A README
   passage is rewritten to describe the site as it is, never extended with a sentence describing the
   change, by [readme-writing](../skills/readme-writing/SKILL.md).
+- Is every passage that the change adds or edits in any text [plain-writing](plain-writing.md) covers written
+  to it? That text is code comments, issues and issue comments, pull request titles and descriptions, commit
+  messages, review comments and replies, the agent index, and the agent rules and skills. A passage that
+  breaks plain-writing is a Medium finding. A fact, figure, limit or condition that a rewrite drops or changes
+  is at least High ([severity](../skills/agent-code-review/references/severity.md)). The rest of a file that
+  the change only touches is not graded against the change.
 
 ## 18. Workspace rules
 

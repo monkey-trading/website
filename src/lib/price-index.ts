@@ -1,15 +1,21 @@
-/** The engine's reference-index rule, and the seeded three-venue market the hero simulates. */
+/**
+ * This module holds the engine's rule for the reference index. It also holds the seeded three-venue
+ * market that the page's reference-pricing section simulates.
+ */
 
 import { mulberry32, pick, randInt } from "./prng";
 
-/** The engine's index rules: how old a quote may be, how far apart quotes may be, and how many it needs. */
+/**
+ * The engine's index rules. They set how old a quote may be, how far apart quotes may be, and how
+ * many quotes the index needs.
+ */
 export interface PriceRules {
   maxAgeMs: number;
   maxDivergenceBps: number;
   minSources: number;
 }
 
-/** A venue's latest mid, in cents, and when it arrived, in simulation milliseconds. */
+/** A venue's latest mid, in cents, and the time the mid arrived, in milliseconds of simulation time. */
 export interface Quote {
   mid: number;
   ts: number;
@@ -18,20 +24,23 @@ export interface Quote {
 export type Venue = (typeof VENUES)[number];
 export type Quotes = Record<Venue, Quote>;
 
-/** The index at a moment: a price, or no price because too few quotes are fresh or they disagree. */
+/**
+ * The index at a moment. The index is either a price, or no price because too few quotes are fresh
+ * or the quotes disagree.
+ */
 export type IndexOutcome =
   | { status: "price"; mid: number; used: Venue[]; divergenceBps: number }
   | { status: "stale"; used: Venue[]; needed: number }
   | { status: "divergent"; used: Venue[]; divergenceBps: number };
 
-/** One step of the hero simulation. */
+/** One step of the reference-pricing simulation. */
 export interface SimFrame {
   tick: number;
-  /** Simulation time, in milliseconds: the tick count times `SIM_TICK_MS`. */
+  /** Simulation time, in milliseconds. The value is the tick count times `SIM_TICK_MS`. */
   now: number;
   quotes: Quotes;
   index: IndexOutcome;
-  /** The index mid at each recent tick, oldest first; `null` where there was no price. */
+  /** The index mid at each recent tick, oldest first. An entry is `null` where there was no price. */
   history: (number | null)[];
 }
 
@@ -40,7 +49,10 @@ type Episode =
   | { kind: "stale"; venue: Venue; until: number }
   | { kind: "diverge"; venue: Venue; direction: 1 | -1; bps: number; from: number; until: number };
 
-/** The venues the engine prices BTC-USD and ETH-USD from (`[feeds.venues]` in its `config/dev.toml`). */
+/**
+ * The venues of the simulated market. The `[feeds.venues]` table of the engine's `config/dev.toml` lists
+ * Coinbase and Kraken for BTC-USD and ETH-USD. The simulation adds Bitstamp as a third venue.
+ */
 export const VENUES = ["coinbase", "kraken", "bitstamp"] as const;
 
 export const VENUE_NAMES: Readonly<Record<Venue, string>> = {
@@ -49,21 +61,25 @@ export const VENUE_NAMES: Readonly<Record<Venue, string>> = {
   bitstamp: "Bitstamp",
 };
 
-/** The `price_rules` the engine's `config/dev.toml` sets for BTC-USD. */
+/** The `price_rules` that the engine's `config/dev.toml` sets for BTC-USD. */
 export const SIM_RULES: Readonly<PriceRules> = { maxAgeMs: 1000, maxDivergenceBps: 25, minSources: 2 };
 
 export const SIM_TICK_MS = 250;
 export const SIM_HISTORY = 96;
 const START_MID = 10_000_000; // 100,000.00
 
-/** Basis points `diff` is of `of`, truncated toward zero, as the engine's `Fixed::bps_of` does. */
+/**
+ * Returns `diff` in basis points of `of`, truncated toward zero. The engine's `Fixed::bps_of`
+ * computes it in the same way.
+ */
 export function bpsOf(diff: number, of: number): number {
   return Math.trunc((diff * 10_000) / of);
 }
 
 /**
- * The median of `mids`, in their unit: the middle value, or the midpoint of the middle two
- * truncated toward zero, as the engine's `compute_index` takes it.
+ * Returns the median of `mids`, in their unit. The median is the middle value, or the midpoint of
+ * the middle two truncated toward zero. The engine's `compute_index` takes the median in the same
+ * way.
  * Error cases:
  * - `mids` is empty
  */
@@ -76,9 +92,11 @@ export function median(mids: readonly number[]): number {
 }
 
 /**
- * The index at `now`, as the engine's `compute_index` (`crates/core/src/price.rs`) computes it: the
- * median of quotes no older than `maxAgeMs`. With fewer fresh quotes than `minSources`, or fresh
- * quotes further apart than `maxDivergenceBps` of the median, the market has no price.
+ * Returns the index at `now`, computed in the same way as the engine's `compute_index` in
+ * `crates/core/src/price.rs`. The index is the median of the quotes no older than `maxAgeMs`.
+ *
+ * The market has no price when fewer quotes are fresh than `minSources`. The market also has no
+ * price when the fresh quotes are further apart than `maxDivergenceBps` of the median.
  */
 export function computeIndex(quotes: Quotes, rules: PriceRules, now: number): IndexOutcome {
   const used = VENUES.filter((v) => quotes[v].ts <= now && now - quotes[v].ts <= rules.maxAgeMs);
@@ -95,9 +113,11 @@ export function computeIndex(quotes: Quotes, rules: PriceRules, now: number): In
 }
 
 /**
- * A deterministic three-venue market. Venues quote around a shared random walk; every so often one
- * stops quoting (and goes stale) or drifts away from the others (and the market has no price).
- * The first two episodes are scheduled early so a visitor sees both within seconds.
+ * Returns a deterministic three-venue market. The venues quote around a shared random walk.
+ *
+ * Every so often, one venue stops quoting and goes stale. At other times, one venue drifts away from
+ * the others, and the market has no price. The first two episodes are scheduled early, so that a
+ * visitor sees both within seconds.
  */
 export function createIndexSim(seed: number, rules: PriceRules = SIM_RULES) {
   const rand = mulberry32(seed);
@@ -152,7 +172,7 @@ export function createIndexSim(seed: number, rules: PriceRules = SIM_RULES) {
     tick += 1;
     if (tick >= episode.until) episode = nextEpisode();
     const now = tick * SIM_TICK_MS;
-    // The shared price: a small random walk of up to ±1.5 bps a tick.
+    // The shared price follows a small random walk of up to ±1.5 bps a tick.
     base = Math.trunc(base * (1 + (rand() - 0.5) * 3e-4));
     for (const venue of VENUES) {
       // Each venue's offset from the shared price wanders within a few bps.

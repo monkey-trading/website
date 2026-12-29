@@ -2,8 +2,9 @@ import type { NextConfig } from "next";
 
 const isDev = process.env.NODE_ENV === "development";
 
-// The page is statically rendered, so its inline bootstrap scripts cannot carry a nonce; the policy
-// allows inline scripts and styles but nothing from another origin. Dev mode also needs eval.
+// The page is statically rendered, so its inline bootstrap scripts cannot carry a nonce. The policy
+// therefore allows inline scripts and styles, but nothing from another origin. Development mode
+// also needs `eval`.
 const contentSecurityPolicy = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
@@ -30,7 +31,7 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
-  // Keep `next dev` from writing its own block into the curated AGENTS.md.
+  // This setting stops `next dev` from writing its own block into the curated AGENTS.md.
   agentRules: false,
   poweredByHeader: false,
   reactStrictMode: true,

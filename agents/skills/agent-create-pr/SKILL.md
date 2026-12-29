@@ -54,11 +54,16 @@ marked ready, may not.
   ([Fixing an accepted finding](../agent-code-review/SKILL.md#fixing-an-accepted-finding)).
 - **Multi-agent reviewed.** [agent-code-review](../agent-code-review/SKILL.md) ran in multi-agent
   mode at level `medium` or higher on the final diff, so Claude and Codex reviewers cross-validated
-  each other. Fix every accepted Critical, High, and Medium finding by class and run it again;
-  [The review loop](../agent-code-review/SKILL.md#the-review-loop) says when the rounds end — a
-  clean round, or the owner's consent to downgrade Mediums from round 3 on — and on which commit
-  the PR is marked ready. Low and Nit findings remain unfixed after the last round, and a
-  mechanical rebase onto `main` after it needs no new round.
+  each other. Fix every accepted Critical, High, and Medium finding by class and run it again.
+  [The review loop](../agent-code-review/SKILL.md#the-review-loop) says on which commit the PR is
+  marked ready, and when the rounds end. They end in one of three ways:
+  - A round accepts no Critical, High or Medium finding.
+  - A round accepts no Critical or High, and every Medium it accepts is a writing Medium. The loop ends
+    once those Mediums are fixed and re-checked.
+  - From round 3 on, the owner consents to downgrade the Mediums that are not writing Mediums.
+
+  Low and Nit findings remain unfixed after the last round, and a mechanical rebase onto `main` after it
+  needs no new round.
 - **Local checks** the change affects passed, per git-workflow; the full CI runs on the PR.
 
 ## Title
@@ -74,11 +79,13 @@ The PR squashes into one commit, so its title and body become that commit messag
 overview, then `-` bullets, then the issue line — nothing else. No test plan, no review
 checklist, no restatement of the diff.
 
-- **Overview** — a few sentences on *why*: the cause and the constraint that shapes the design,
-  whatever the diff cannot say for itself. Drop it when the bullets already carry the whole story.
-- **Bullets** — logical changes, one line each, with the why where it is not obvious. Anything the
-  diff cannot show gets its own bullet: a required env or secret change, an ordering constraint
-  against another PR or a deploy, a manual step.
+- **Overview** — The overview is one to three short paragraphs on *why*. It states the problem, why it
+  matters, and the constraint that shapes the design, in the present tense. Drop it when the bullets already
+  carry the whole story.
+- **Bullets** — Each bullet holds one logical change, in one to four complete sentences. A bullet leads with
+  the behaviour, then names the module or file, and nests its cases as a list. A bullet also gives the reason
+  for its change when the reason is not obvious. Anything the diff cannot show gets its own bullet: a required
+  env or secret change, an ordering constraint against another PR or a deploy, a manual step.
 - **End with the issue** when the PR is tied to one, one line per issue in the branch name:
   `Closes #12` when the merge finishes the issue, so GitHub closes it on merge. A feature PR always
   ends `Closes #<feature>`: it is marked ready only after its dev scenario has passed, so its merge
@@ -86,8 +93,9 @@ checklist, no restatement of the diff.
   an issue without finishing it.
 - **End state only.** Describe what the branch does, never how it got there: no review history,
   alternatives considered, "X instead of Y", "no longer", or notes addressed to reviewers. Context
-  a reviewer needs goes in a PR comment. The text follows
-  [writing-style](../../rules/writing-style.md).
+  a reviewer needs goes in a PR comment. The title and body follow
+  [writing-style](../../rules/writing-style.md) and [plain-writing](../../rules/plain-writing.md), because
+  they become the commit that a maintainer reads in `git log`.
 
 ## Opening it
 

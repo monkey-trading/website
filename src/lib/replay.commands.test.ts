@@ -1,10 +1,13 @@
-/** Tests for the replay demo's state machine: each command, positions, and how commands are rendered. */
+/**
+ * Tests the replay demo's state machine. The tests cover each command, positions, and how commands
+ * are rendered.
+ */
 
 import { describe, expect, it } from "vitest";
 
 import { applyCommand, canonicalJson, describeCommand, emptyState, type Applied, type Command, type DemoState } from "./replay";
 
-/** Applies `command` at `seq` and returns the accepted result, failing the test on a refusal. */
+/** Applies `command` at `seq` and returns the accepted result. The test fails if the command is rejected. */
 function accept(state: DemoState, seq: number, command: Command): Extract<Applied, { ok: true }> {
   const applied = applyCommand(state, seq, command);
   if (!applied.ok) throw new Error(`seq ${seq} refused: ${applied.error}`);
@@ -64,7 +67,8 @@ describe("applyCommand", () => {
       market: "BTC-USD",
       quotes: { bitstamp: 10_000_000, coinbase: 10_026_000, kraken: 10_000_100 },
     });
-    // 260.00 apart is 25.99 bps of the median, which truncates to 25: at the limit, so still a price.
+    // Quotes 260.00 apart are 25.99 bps of the median, which truncates to 25. That is at the limit, so
+    // there is still a price.
     expect(apart.event).toBe("index 100,001.00");
     expect(apart.state.markets["BTC-USD"]?.index).toBe(10_000_100);
     const wider = accept(funded, 3, {
@@ -151,7 +155,7 @@ describe("positions", () => {
     min_sources: 2,
   }).state;
   const funded = accept(listed, 2, { type: "deposit", account: "0xa", amount: 1_000_000 }).state;
-  /** Prices with every venue at `cents`, so the index is `cents`. */
+  /** Returns a prices command with every venue at `cents`, so the index is `cents`. */
   const flat = (cents: number): Command => ({
     type: "prices",
     market: "BTC-USD",
@@ -164,7 +168,7 @@ describe("positions", () => {
     side,
     qty,
   });
-  // A 0.100 long from 100,000.00, with the index then at 100,100.00.
+  // `long` holds a 0.100 long from 100,000.00. In `moved`, the index is then at 100,100.00.
   const long = accept(accept(funded, 3, flat(10_000_000)).state, 4, order("buy", 100)).state;
   const moved = accept(long, 5, flat(10_010_000)).state;
 

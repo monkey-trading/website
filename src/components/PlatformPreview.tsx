@@ -1,13 +1,16 @@
 "use client";
 
-/** A multi-asset workspace with local sizing controls. */
+/** This module renders a multi-asset workspace with local sizing controls. */
 
 import { useId, useState } from "react";
 
 import { formatCents, groupThousands } from "@/lib/format";
 import { CANDLE_CLOSES, previewMarginCents, WATCHLIST } from "@/lib/platform";
 
-/** A product concept: watchlist, reference-price chart and illustrative order ticket. */
+/**
+ * Renders a product concept with a watchlist, a reference-price chart and an illustrative order
+ * ticket.
+ */
 export function PlatformPreview() {
   const id = useId();
   const [notionalDollars, setNotionalDollars] = useState(100_000);
@@ -76,7 +79,7 @@ export function PlatformPreview() {
   );
 }
 
-/** Deterministic, decorative candlesticks with no live-market implication. */
+/** Renders deterministic, decorative candlesticks that imply nothing about live markets. */
 function CandleChart() {
   return (
     <svg viewBox="0 0 560 255" role="img" aria-label="Bitcoin candlestick chart" className="h-auto w-full px-3 pb-4">

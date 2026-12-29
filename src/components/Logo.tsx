@@ -1,8 +1,8 @@
-/** The supplied Monkey Trading bitmap, framed without altering the source asset. */
+/** This module shows the supplied Monkey Trading bitmap, framed without altering the source asset. */
 
 import Image from "next/image";
 
-/** A decorative brand mark beside the visible Monkey Trading name. */
+/** Renders a decorative brand mark that sits beside the visible Monkey Trading name. */
 export function LogoMark({ className = "size-11" }: { className?: string }) {
   return (
     <span aria-hidden="true" className={`relative inline-block shrink-0 overflow-hidden rounded-full ${className}`}>

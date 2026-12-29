@@ -1,6 +1,9 @@
 "use client";
 
-/** The simulated public log: sequenced commands with their running roots and signed checkpoints. */
+/**
+ * This module renders the simulated public log. The log shows sequenced commands with their running
+ * roots and signed checkpoints.
+ */
 
 import { useState } from "react";
 
@@ -10,10 +13,10 @@ import { createTape, TAPE_FIRST_SEQ, TAPE_ROWS, TAPE_STEP_MS, tapeWindow, type T
 
 import { MotionToggle, useMotion, useTicker } from "./motion";
 
-/** The log panel; a new command arrives every `TAPE_STEP_MS` while motion is on. */
+/** Renders the log panel. A new command arrives every `TAPE_STEP_MS` while motion is on. */
 export function Tape() {
-  // The tape and its first rows come from one initializer, so a discarded StrictMode call advances
-  // only its own tape.
+  // The tape and its first rows come from one initializer. A discarded StrictMode call therefore
+  // advances only its own tape.
   const [{ tape, initial }] = useState(() => {
     const fresh = createTape(SEED, TAPE_FIRST_SEQ);
     return { tape: fresh, initial: tapeWindow(fresh, TAPE_ROWS) };
@@ -62,11 +65,11 @@ export function Tape() {
 }
 
 /**
- * One line of the log: a command with its result and root, or a checkpoint. Below 46rem of panel
- * width a line takes two rows.
+ * Renders one line of the log. The line is either a command with its result and root, or a
+ * checkpoint. When the panel is narrower than 46rem, a line takes two rows.
  */
 function TapeRow({ entry, fresh }: { entry: TapeEntry; fresh: boolean }) {
-  // A new row slides in while a tint over it fades: transform and opacity only.
+  // A new row slides in while a tint over it fades. The animation uses only transform and opacity.
   const enter = fresh
     ? "relative animate-row-in before:pointer-events-none before:absolute before:inset-0 before:bg-glow/14 before:opacity-0 before:animate-row-flash"
     : "";

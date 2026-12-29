@@ -1,7 +1,9 @@
 /**
- * The simulated public tape: a deterministic stream of sequenced commands, each folded into a
- * running keccak-256 root (`root = keccak(previous root ‖ command)`), with a checkpoint every
- * `CHECKPOINT_EVERY` commands. The chaining is an illustration; the engine hashes its whole state.
+ * This module simulates the public tape, a deterministic stream of sequenced commands. Each command
+ * is folded into a running keccak-256 root, where `root = keccak(previous root ‖ command)`. A
+ * checkpoint follows every `CHECKPOINT_EVERY` commands.
+ *
+ * The chaining is an illustration. The engine hashes its whole state.
  */
 
 import { keccak_256 } from "@noble/hashes/sha3.js";
@@ -14,12 +16,12 @@ import { canonicalJson } from "./replay";
 
 export interface TapeMarket {
   symbol: string;
-  /** Price decimals and starting mid, in `10^-priceDp` units. */
+  /** The number of price decimals. The starting mid, `mid`, is in `10^-priceDp` units. */
   priceDp: number;
   mid: number;
-  /** How far apart, in bps of their median, the quotes may be and still give a price. */
+  /** How far apart the quotes may be and still give a price, in bps of their median. */
   maxDivergenceBps: number;
-  /** Quantity decimals and the order-size range, in `10^-qtyDp` units. */
+  /** The number of quantity decimals. The order-size range, `qty`, is in `10^-qtyDp` units. */
   qtyDp: number;
   qty: readonly [number, number];
 }
@@ -30,21 +32,21 @@ export interface TapeCommand {
   kind: "command";
   seq: number;
   type: TapeKind;
-  /** The market a PRICES or ORDER command names; `null` for a deposit. */
+  /** The market that a PRICES or ORDER command specifies. The value is `null` for a deposit. */
   market: string | null;
   detail: string;
   /** What the command did, as the tape prints it. */
   result: string;
   /**
    * The published index for PRICES, or the fill price for ORDER, in the market's `10^-priceDp`
-   * units; `null` when there is no price, and for a deposit.
+   * units. The value is `null` when there is no price, and for a deposit.
    */
   price: number | null;
-  /** True when the result is a refusal: no price for PRICES, a rejected ORDER. */
+  /** True when the result is a rejection, which is no price for PRICES or a rejected order for ORDER. */
   refused: boolean;
   /** The command as the root hashes it, without its seq. */
   command: Record<string, unknown>;
-  /** `chainRoot(previous root, { seq, ...command })`. */
+  /** The root after this command, which is `chainRoot(previous root, { seq, ...command })`. */
   root: string;
 }
 
@@ -56,12 +58,12 @@ export interface TapeCheckpoint {
 
 export type TapeEntry = TapeCommand | TapeCheckpoint;
 
-/** A command before sequencing: its line on the tape and the command the root folds in. */
+/** A command before sequencing. It holds the command's line on the tape and the command that the root folds in. */
 type Unsequenced = Omit<TapeCommand, "kind" | "seq" | "root">;
 
 /**
- * The engine's local markets: the starting mids are its `config/dev.toml` `mock_mids`, and each
- * divergence limit is that market's `price_rules.max_divergence_bps`.
+ * The engine's local markets. The starting mids are the `mock_mids` in the engine's
+ * `config/dev.toml`. Each divergence limit is that market's `price_rules.max_divergence_bps`.
  */
 export const TAPE_MARKETS: readonly TapeMarket[] = [
   { symbol: "BTC-USD", priceDp: 2, mid: 10_000_000, maxDivergenceBps: 25, qtyDp: 3, qty: [10, 500] },
@@ -75,26 +77,30 @@ export const TAPE_MARKETS: readonly TapeMarket[] = [
 export const CHECKPOINT_EVERY = 12;
 /** The seq of the tape's first command. */
 export const TAPE_FIRST_SEQ = 48_201;
-/** The rows the tape panel shows, and the milliseconds between commands. */
+/** The number of rows the tape panel shows. `TAPE_STEP_MS` is the time between commands, in milliseconds. */
 export const TAPE_ROWS = 13;
 export const TAPE_STEP_MS = 1100;
 export const GENESIS_ROOT = `0x${"00".repeat(32)}`;
 
-/** `keccak256(prev ‖ canonical JSON of command)`, as `0x`-prefixed hex; `prev` is `0x`-prefixed too. */
+/**
+ * Returns `keccak256(prev ‖ canonical JSON of command)` as `0x`-prefixed hex. The input `prev` is
+ * `0x`-prefixed hex too.
+ */
 export function chainRoot(prev: string, command: Record<string, unknown>): string {
   const bytes = concatBytes(hexToBytes(prev.slice(2)), utf8ToBytes(canonicalJson(command)));
   return `0x${bytesToHex(keccak_256(bytes))}`;
 }
 
 /**
- * A tape whose `next()` returns the next sequenced command, followed by a checkpoint when one is
- * due. Orders fill at the index their market last published, and are rejected while its last
- * prices had no price; a market's first command is always its prices.
+ * Returns a tape whose `next()` returns the next sequenced command, followed by a checkpoint when
+ * one is due. Orders fill at the index that their market last published. An order is rejected while
+ * its market's last prices had no price. A market's first command is always its prices.
  */
 export function createTape(seed: number, firstSeq = 1) {
   const rand = mulberry32(seed);
   const walk = TAPE_MARKETS.map((m) => m.mid);
-  // The index each market last published; `undefined` before its first prices, `null` for no price.
+  // The index that each market last published. An entry is `undefined` before the market's first
+  // prices, and `null` for no price.
   const published: (number | null | undefined)[] = TAPE_MARKETS.map(() => undefined);
   let seq = firstSeq - 1;
   let root = GENESIS_ROOT;
@@ -183,7 +189,7 @@ export function createTape(seed: number, firstSeq = 1) {
   return { next };
 }
 
-/** The last `rows` entries of a fresh tape, filled from its first command. */
+/** Returns the last `rows` entries of a fresh tape, filled from its first command. */
 export function tapeWindow(tape: ReturnType<typeof createTape>, rows: number): TapeEntry[] {
   const entries: TapeEntry[] = [];
   while (entries.length < rows) entries.push(...tape.next());

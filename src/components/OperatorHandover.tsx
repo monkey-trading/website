@@ -1,4 +1,7 @@
-/** The planned link from delegated operator selection to authenticated active-node succession. */
+/**
+ * This module shows the planned link between delegated operator selection and the authenticated
+ * succession of the active node.
+ */
 
 const GOVERNANCE = [
   { title: "MONKEY stake / delegation", detail: "Holders delegate voting power to operator candidates." },
@@ -12,7 +15,10 @@ const HANDOVER = [
   { title: "Successor active TEE", detail: "After verifying the state, the next operator starts processing orders." },
 ] as const;
 
-/** Arrows bind selection to the incoming executor, and the outgoing state to its successor. */
+/**
+ * Renders the diagram of operator governance and the daily handover. The diagram's arrows bind the
+ * selection to the incoming executor, and the outgoing state to its successor.
+ */
 export function OperatorHandover() {
   return (
     <div className="border-t border-line-2 bg-ink px-5 py-7 sm:px-7">

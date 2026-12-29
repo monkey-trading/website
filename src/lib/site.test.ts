@@ -1,4 +1,4 @@
-/** Tests for the canonical origin read from the build environment. */
+/** Tests the canonical origin that is read from the build environment. */
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -8,7 +8,7 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-/** Sets the two variables `siteUrl()` reads; `undefined` leaves one unset. */
+/** Sets the two variables that `siteUrl()` reads. A value of `undefined` leaves that variable unset. */
 function env(site: string | undefined, vercel: string | undefined) {
   vi.stubEnv("SITE_URL", site);
   vi.stubEnv("VERCEL_PROJECT_PRODUCTION_URL", vercel);

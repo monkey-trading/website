@@ -1,4 +1,4 @@
-/** Tests that the trading rules state the engine's costs as its README does. */
+/** Tests that the trading rules state the engine's costs in the same way as the engine's README. */
 
 import { describe, expect, it } from "vitest";
 

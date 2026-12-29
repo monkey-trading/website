@@ -1,12 +1,15 @@
 /**
- * A miniature of the engine's audit: a deterministic state machine, a log of sequenced commands,
- * and a keccak-256 root of the whole state after each one. Replaying the log from an empty state
- * must reproduce every published root; the first root that differs pins down where the record and
- * the rules part ways. It illustrates the principle only: the state, commands, and root encoding
- * here are not the engine's.
+ * This module is a miniature of the engine's audit. It has a deterministic state machine, a log of
+ * sequenced commands, and a keccak-256 root of the whole state after each command.
  *
- * Amounts are integer cents and quantities integer thousandths, so every machine computes the same
- * bytes.
+ * Replaying the log from an empty state must reproduce every published root. The first root that
+ * differs pins down where the record and the rules part ways.
+ *
+ * The module illustrates the principle only. Its state, commands and root encoding are not the
+ * engine's.
+ *
+ * Amounts are integer cents. Quantities are integer thousandths. Every machine therefore computes the
+ * same bytes.
  */
 
 import { keccak_256 } from "@noble/hashes/sha3.js";
@@ -54,7 +57,7 @@ export interface DemoState {
   accounts: Record<string, Account>;
 }
 
-/** The outcome of applying one command: the new state and what happened, or why it was refused. */
+/** The outcome of applying one command. It holds the new state and what happened, or why it was rejected. */
 export type Applied = { ok: true; state: DemoState; event: string } | { ok: false; error: string };
 
 export interface ReplayStep {
@@ -68,19 +71,20 @@ export interface ReplayStep {
 }
 
 /**
- * A replay's outcome. A failed one stops at `divergedAt`: on a root that differs (`mismatch`, the
- * last step), or on a command the rules refuse (`refused`, with no step of its own).
+ * A replay's outcome. A failed replay stops at `divergedAt`, and its `kind` says why:
+ * - `mismatch` means that a root differs. The step with that root is the last step.
+ * - `refused` means that the rules reject a command. That command has no step of its own.
  */
 export type ReplayResult =
   | { ok: true; steps: ReplayStep[] }
   | { ok: false; kind: "mismatch" | "refused"; steps: ReplayStep[]; divergedAt: number; message: string };
 
-/** The state before the first command. */
+/** Returns the state before the first command. */
 export function emptyState(): DemoState {
   return { last_seq: null, markets: {}, accounts: {} };
 }
 
-/** JSON with object keys sorted at every level, so equal states always encode to equal bytes. */
+/** Returns `value` as JSON with object keys sorted at every level, so equal states always encode to equal bytes. */
 export function canonicalJson(value: unknown): string {
   if (value === null || typeof value !== "object") return JSON.stringify(value);
   if (Array.isArray(value)) return `[${value.map(canonicalJson).join(",")}]`;
@@ -92,8 +96,8 @@ export function canonicalJson(value: unknown): string {
 }
 
 /**
- * `0x`-prefixed keccak-256 of the state's canonical encoding: the engine's `Engine::state_root`
- * hashes its serialized state with keccak-256 the same way, over a different encoding.
+ * Returns the `0x`-prefixed keccak-256 hash of the state's canonical encoding. The engine's
+ * `Engine::state_root` also uses keccak-256, but it returns the root of a sparse Merkle tree over the state.
  */
 export function stateRoot(state: DemoState): string {
   return `0x${bytesToHex(keccak_256(utf8ToBytes(canonicalJson(state))))}`;
@@ -101,11 +105,11 @@ export function stateRoot(state: DemoState): string {
 
 /**
  * Applies one sequenced command and returns the new state with a one-line account of what
- * happened; the input state is left untouched. A command the rules cannot apply is refused, with
- * the reason, and changes nothing:
- * - a seq other than the one after the last applied
- * - a command naming an unlisted market, an already listed one, or an unfunded account
- * - an amount, quote, or quantity that is not a positive integer
+ * happened. The input state is left untouched. A command that the rules cannot apply is rejected
+ * with the reason, and it changes nothing. The rules cannot apply these commands:
+ * - a command whose sequence number is not the one after the last applied command
+ * - a command that specifies an unlisted market, an already listed market or an unfunded account
+ * - a command whose amount, quote or quantity is not a positive integer
  *
  * Error cases:
  * - a command type outside `Command`
@@ -144,7 +148,7 @@ export function applyCommand(prev: DemoState, seq: number, command: Command): Ap
       const invalid = VENUES.map((v) => notPositive(command.quotes[v], `${v} quote`)).find((e) => e !== null);
       if (invalid) return refuse(invalid);
       market.quotes = { ...command.quotes };
-      // Every quote in a prices command arrives at its seq, so all are fresh.
+      // Every quote in a prices command arrives at the command's sequence number, so every quote is fresh.
       const quotes: Quotes = {
         coinbase: { mid: command.quotes.coinbase, ts: 0 },
         kraken: { mid: command.quotes.kraken, ts: 0 },
@@ -175,7 +179,7 @@ export function applyCommand(prev: DemoState, seq: number, command: Command): Ap
 }
 
 /**
- * The event text for a prices command's index.
+ * Returns the event text for a prices command's index.
  * Error cases:
  * - a status outside `IndexOutcome`
  */
@@ -215,20 +219,21 @@ function trade(account: Account, market: string, delta: number, price: number): 
   return realised;
 }
 
-/** A refusal with its reason. */
+/** Returns a rejected outcome with its reason. */
 function refuse(error: string): Applied {
   return { ok: false, error };
 }
 
-/** Why `value` is not a positive safe integer, or `null` when it is. */
+/** Returns why `value` is not a positive safe integer, or `null` when it is one. */
 function notPositive(value: number | undefined, name: string): string | null {
   return value === undefined || !Number.isSafeInteger(value) || value <= 0 ? `${name} must be a positive integer` : null;
 }
 
 /**
- * Re-applies `log` from an empty state and checks each published root, stopping at the first
- * command that fails or root that differs, as `engine replay` does. The last step of a failed
- * replay is the one that diverged.
+ * Re-applies `log` from an empty state and checks each published root, in the same way as
+ * `engine replay`. The replay stops at the first command that fails or root that differs. When a root
+ * differs, the last step is the one that diverged. When a command fails, no step records it, and
+ * `divergedAt` gives its sequence number.
  */
 export function replay(log: readonly LogEntry[]): ReplayResult {
   let state = emptyState();
@@ -257,7 +262,7 @@ export function replay(log: readonly LogEntry[]): ReplayResult {
 }
 
 /**
- * A one-line rendering of a command, as the log viewer shows it.
+ * Returns a one-line rendering of a command, as the log viewer shows it.
  * Error cases:
  * - a command type outside `Command`
  */

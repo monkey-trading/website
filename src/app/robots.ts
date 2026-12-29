@@ -1,10 +1,13 @@
-/** `robots.txt`: everything may be crawled, and the sitemap is at the canonical origin. */
+/**
+ * This route serves `robots.txt`. The file lets every crawler crawl every path. It also gives the
+ * sitemap's address at the canonical origin.
+ */
 
 import type { MetadataRoute } from "next";
 
 import { siteUrl } from "@/lib/site";
 
-/** The route's content. */
+/** Returns the route's content. */
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: { userAgent: "*", allow: "/" },

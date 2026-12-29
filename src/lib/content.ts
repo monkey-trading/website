@@ -1,4 +1,7 @@
-/** Source-grounded trading rules and the dated pre-launch delivery targets. */
+/**
+ * This module holds the trading rules, each grounded in a source. It also holds the dated delivery
+ * targets before launch.
+ */
 
 export type RuleKind = "counterparty" | "pricing" | "spreads" | "profit" | "financing" | "loss" | "sessions" | "capacity" | "custody" | "ownership" | "accounting";
 
@@ -9,7 +12,8 @@ export interface Rule {
   example: string;
 }
 
-// Trading mechanics follow the engine README; token and settlement policy follow the Content Studio.
+// The trading mechanics follow the engine's README. The token and settlement policy follow the project's
+// Content Studio, a document outside this repository.
 export const RULES: readonly Rule[] = [
   { kind: "counterparty", title: "The house takes the other side", detail: "You can open a position without waiting for another trader to match it. The house takes the opposite exposure, subject to its capital and risk limits.", example: "Your long position ↔ the house’s short exposure" },
   { kind: "pricing", title: "Prices come from several venues", detail: "The engine uses the median of fresh quotes from independent venues. It stops quoting when too few sources remain or their prices disagree beyond the market’s limit.", example: "100 · 101 · 102 → median 101" },
