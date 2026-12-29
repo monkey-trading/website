@@ -1,10 +1,13 @@
-/** Trader-first positioning and the simulated product workspace. */
+/**
+ * This module renders the hero section. The section leads with positioning aimed at traders first,
+ * and it shows the simulated product workspace.
+ */
 
 import { GITHUB_URL, TELEGRAM_URL } from "@/lib/site";
 
 import { PlatformPreview } from "./PlatformPreview";
 
-/** The opening product argument, with no measured performance claims. */
+/** Renders the opening product argument. The argument makes no claims of measured performance. */
 export function Hero() {
   return (
     <section id="top" aria-labelledby="top-title" className="relative isolate overflow-hidden">

@@ -1,4 +1,4 @@
-/** The footer: the Jevons quotation, links elsewhere, and the risk notice. */
+/** This module renders the footer, with the Jevons quotation, the external links and the risk notice. */
 
 import { EMAIL, GITHUB_URL, TELEGRAM_URL, X_URL } from "@/lib/site";
 
@@ -10,7 +10,7 @@ const LINKS = [
   ["X", X_URL],
 ] as const;
 
-/** The page footer. */
+/** Renders the page footer. */
 export function Footer() {
   return (
     <footer className="border-t border-line bg-ink-1">

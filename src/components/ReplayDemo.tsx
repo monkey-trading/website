@@ -1,6 +1,9 @@
 "use client";
 
-/** The replay demo: tamper with a published log, replay it in the browser, and see where it diverges. */
+/**
+ * This module renders the replay demo. A visitor can tamper with a published log, replay the log in
+ * the browser, and see where the replay diverges.
+ */
 
 import { useEffect, useId, useState } from "react";
 
@@ -14,8 +17,8 @@ const STEP_MS = 170;
 const COLUMNS = "@[44rem]:grid-cols-[2rem_minmax(0,1fr)_minmax(0,14rem)_8.5rem_1rem]";
 
 /**
- * The demo panel. With motion on, a replay reveals one step every `STEP_MS`; with motion off it
- * shows every step at once, and pausing mid-run shows the rest.
+ * Renders the demo panel. With motion on, a replay reveals one step every `STEP_MS`. With motion
+ * off, the replay shows every step at once, and pausing mid-run shows the rest.
  */
 export function ReplayDemo() {
   const [tamperId, setTamperId] = useState<TamperId | null>(null);
@@ -26,7 +29,7 @@ export function ReplayDemo() {
   const tamper = TAMPERS.find((t) => t.id === tamperId) ?? null;
   const log = tamper ? tamperLog(DEMO_LOG, tamper) : DEMO_LOG;
   const total = run?.result.steps.length ?? 0;
-  // Pausing mid-run finishes the reveal; it stays finished if motion comes back on.
+  // Pausing mid-run finishes the reveal. The reveal stays finished if motion comes back on.
   if (run && !motion && run.revealed < total) setRun({ ...run, revealed: total });
   const shown = run?.revealed ?? 0;
   const done = run !== null && shown >= total;
@@ -186,7 +189,10 @@ export function ReplayDemo() {
   );
 }
 
-/** A row's replayed outcome: the event, the refusal, or that the replay never reached it. */
+/**
+ * Renders a row's replayed outcome. The outcome is the event, the rejection, or a note that the
+ * replay never reached the row.
+ */
 function Outcome({
   step,
   refused,

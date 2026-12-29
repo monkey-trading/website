@@ -1,4 +1,7 @@
-/** Trader-first product page with engineering demonstrations below the trading rules. */
+/**
+ * This module renders the product page, which is written for traders first. The engineering
+ * demonstrations sit below the trading rules.
+ */
 
 import type { ReactNode } from "react";
 
@@ -15,7 +18,7 @@ import { Rules } from "@/components/Rules";
 import { Tape } from "@/components/Tape";
 import { GITHUB_URL } from "@/lib/site";
 
-/** The static page shell and ordered product explanation. */
+/** Renders the static page shell and the product explanation, in order. */
 export default function Home() {
   return (
     <>
@@ -95,7 +98,7 @@ export default function Home() {
   );
 }
 
-/** A supporting engineering explanation alongside its interactive demonstration. */
+/** Renders a supporting engineering explanation alongside its interactive demonstration. */
 function Section({ id, label, title, aside, children }: {
   id: string;
   label: string;

@@ -1,10 +1,13 @@
-/** Trading mechanics with explanatory diagrams. */
+/** This module renders the trading mechanics, each with an explanatory diagram. */
 
 import { RULES } from "@/lib/content";
 
 import { RuleVisual } from "./RuleVisual";
 
-/** The trading economics and risk limits, before the deeper technical material. */
+/**
+ * Renders the trading economics and risk limits. The section comes before the deeper technical
+ * material.
+ */
 export function Rules() {
   return (
     <section id="rules" aria-labelledby="rules-title" tabIndex={-1} className="border-t border-line focus:outline-none">

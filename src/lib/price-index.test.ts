@@ -1,4 +1,4 @@
-/** Tests for the engine's index rule and the hero's seeded market. */
+/** Tests the engine's index rule and the seeded market of the page's reference-pricing section. */
 
 import { describe, expect, it } from "vitest";
 
@@ -6,7 +6,7 @@ import { computeIndex, createIndexSim, median, type PriceRules, type Quotes, typ
 
 const RULES: PriceRules = { maxAgeMs: 1000, maxDivergenceBps: 25, minSources: 2 };
 
-/** Three venue quotes as `[mid, ts]` pairs. */
+/** Returns three venue quotes, built from `[mid, ts]` pairs. */
 function quotes(coinbase: [number, number], kraken: [number, number], bitstamp: [number, number]): Quotes {
   return {
     coinbase: { mid: coinbase[0], ts: coinbase[1] },

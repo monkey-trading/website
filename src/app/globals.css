@@ -1,4 +1,5 @@
-/* Theme tokens, keyframes, base element styles, the shared panel classes, and the reduced-motion rule. */
+/* This file holds the theme tokens, the keyframes, the base element styles, the shared panel classes and the
+   reduced-motion rule. */
 /* Class detection is limited to src/, so text elsewhere in the repository adds no rules. */
 @import "tailwindcss" source("..");
 
@@ -56,7 +57,7 @@
       opacity: 0;
     }
   }
-  /* The tape's rows move up by the one or two rows a tick adds; `--row` is the row height. */
+  /* The tape's rows move up by the one or two rows that a tick adds. `--row` is the row height. */
   @keyframes tape-shift-1 {
     from {
       transform: translateY(var(--row));
@@ -108,7 +109,7 @@ body {
   border-radius: 2px;
 }
 
-/* Text that glows like a phosphor display. */
+/* This class makes text glow like a phosphor display. */
 .glow {
   color: var(--color-glow);
   text-shadow:
@@ -116,7 +117,7 @@ body {
     0 0 2.4rem color-mix(in oklab, var(--color-glow) 20%, transparent);
 }
 
-/* The faint grid behind the page, fading out from the top. */
+/* This class draws the faint grid behind the page, which fades out from the top. */
 .backdrop-grid {
   background-image:
     linear-gradient(to right, color-mix(in oklab, var(--color-fg) 4%, transparent) 1px, transparent 1px),
@@ -125,7 +126,8 @@ body {
   mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 30%, transparent 75%);
 }
 
-/* CRT scanlines across a panel's background, beneath its text so they never lower its contrast. */
+/* This class draws CRT scanlines across a panel's background. The lines sit beneath the panel's text, so they
+   never lower its contrast. */
 .scanlines {
   position: relative;
   isolation: isolate;
@@ -144,7 +146,7 @@ body {
   z-index: -1;
 }
 
-/* A terminal window: hairline frame, dark glass, soft green bloom. */
+/* This class draws a terminal window, with a hairline frame, dark glass and a soft green bloom. */
 .panel {
   background: linear-gradient(180deg, var(--color-ink-2), var(--color-ink-1));
   border: 1px solid var(--color-line-2);

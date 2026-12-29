@@ -1,6 +1,12 @@
-/** Locale-independent number formatting, so the server and the browser render the same text. */
+/**
+ * This module formats numbers without reference to a locale. The server and the browser
+ * therefore render the same text.
+ */
 
-/** Formats an integer count of `10^-dp` units as a decimal with `dp` places: `(1234567, 2)` → `12,345.67`. */
+/**
+ * Formats an integer count of `10^-dp` units as a decimal with `dp` places. For example,
+ * `(1234567, 2)` gives `12,345.67`.
+ */
 export function formatFixed(units: number, dp: number): string {
   const sign = units < 0 ? "-" : "";
   const abs = Math.abs(Math.trunc(units));
@@ -19,12 +25,15 @@ export function formatMilli(milli: number): string {
   return formatFixed(milli, 3);
 }
 
-/** Formats an integer with an explicit sign, as `+1.3` or `-1.3` for `(±13, 1)`; zero has none. */
+/**
+ * Formats an integer with an explicit sign, such as `+1.3` or `-1.3` for `(±13, 1)`. Zero has no
+ * sign.
+ */
 export function formatSigned(units: number, dp: number): string {
   return units > 0 ? `+${formatFixed(units, dp)}` : formatFixed(units, dp);
 }
 
-/** Groups a non-negative integer's digits in threes: `1234567` → `1,234,567`. */
+/** Groups a non-negative integer's digits in threes. For example, `1234567` gives `1,234,567`. */
 export function groupThousands(n: number): string {
   return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 }

@@ -1,8 +1,14 @@
-/** Market breadth follows a common engine and market-specific admission rules. */
+/**
+ * This module shows the breadth of markets on offer. That breadth follows from one common engine
+ * and from admission rules specific to each market.
+ */
 
 import { ASSET_CLASSES } from "@/lib/content";
 
-/** The intended cross-asset catalogue, with the readiness boundary visible. */
+/**
+ * Renders the intended catalogue of markets across asset classes. Each entry shows a class's name, its
+ * symbols and its trading hours.
+ */
 export function Markets() {
   return (
     <section id="markets" aria-labelledby="markets-title" tabIndex={-1} className="border-t border-line bg-ink-1 focus:outline-none">

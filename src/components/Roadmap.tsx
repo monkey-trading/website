@@ -1,9 +1,12 @@
-/** The six dated delivery targets and factual implementation states. */
+/** This module shows the six dated delivery targets and the factual state of each item's implementation. */
 
 import { ROADMAP } from "@/lib/content";
 import { TELEGRAM_URL } from "@/lib/site";
 
-/** Dates express target sequencing; readiness remains the release gate. */
+/**
+ * Renders the roadmap section. The dates express the target sequence of delivery. Readiness remains
+ * the gate for each release.
+ */
 export function Roadmap() {
   return (
     <section id="roadmap" aria-labelledby="roadmap-title" tabIndex={-1} className="border-t border-line focus:outline-none">

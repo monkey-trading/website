@@ -1,4 +1,4 @@
-/** The brand, compact section navigation and community link. */
+/** This module renders the site header, with the brand, a compact section navigation and the community link. */
 
 import { TELEGRAM_URL } from "@/lib/site";
 
@@ -6,7 +6,7 @@ import { LogoMark } from "./Logo";
 
 const NAV = [["Markets", "#markets"], ["Rules", "#rules"], ["Ownership", "#ownership"], ["Architecture", "#architecture"], ["Roadmap", "#roadmap"]] as const;
 
-/** Responsive navigation stays available as a second row on narrow screens. */
+/** Renders the page header. On narrow screens, the navigation stays available as a second row. */
 export function Header() {
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-ink/95 backdrop-blur-md">

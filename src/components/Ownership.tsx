@@ -1,8 +1,14 @@
-/** The planned MONKEY allocation schedule and its connection to operator governance. */
+/**
+ * This module shows the planned MONKEY allocation schedule and its connection to operator
+ * governance.
+ */
 
 import { scheduledAllocationBps, SCHEDULE_HALF_YEARS } from "@/lib/emissions";
 
-/** A normalized schedule and worked pro-rata example, without invented supply parameters. */
+/**
+ * Renders a normalized schedule and a worked pro-rata example. The section uses no invented supply
+ * parameters.
+ */
 export function Ownership() {
   return (
     <section id="ownership" aria-labelledby="ownership-title" tabIndex={-1} className="border-t border-line bg-ink-1 focus:outline-none">
@@ -39,7 +45,10 @@ export function Ownership() {
   );
 }
 
-/** The piecewise-linear cumulative budget when each half-year has a constant epoch rate. */
+/**
+ * Renders the cumulative budget as a piecewise-linear line. The line assumes that each half-year has
+ * a constant rate per epoch.
+ */
 function ScheduleChart() {
   const points = SCHEDULE_HALF_YEARS.map((period) => ({ x: 36 + period * 127, y: 200 - scheduledAllocationBps(period) * 0.016 }));
   const line = points.map((point) => `${point.x},${point.y}`).join(" ");

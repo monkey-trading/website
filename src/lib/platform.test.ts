@@ -1,4 +1,4 @@
-/** Unit conversions used by the illustrative sizing controls. */
+/** Tests the unit conversions that the illustrative sizing controls use. */
 import { describe, expect, it } from "vitest";
 
 import { previewMarginCents } from "./platform";

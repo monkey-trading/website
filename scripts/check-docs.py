@@ -1,23 +1,35 @@
 #!/usr/bin/env python3
-"""Check the agent docs.
+"""This script checks the agent docs.
 
-Every relative Markdown link under agents/ and in the root *.md files must resolve to a file or
-directory in the repository, and the root AGENTS.md and CLAUDE.md, when present, must be symlinks
-to agents/AGENTS.md. A path is in the repository when git tracks it or would add it (untracked and
-not ignored), so an ignored local file, which CI's checkout lacks, never counts. A symlink counts
-only when the path it leads to exists and is in the repository too, and a symlinked page is read
-at that path; a link through a symlinked directory fails, since git lists the symlink and not the
-files it leads to. A link starting with `/` resolves from the repository root, as GitHub renders
+The check enforces two rules:
+
+- Every relative Markdown link under agents/ and in the root *.md files must resolve to a file or
+  directory in the repository.
+- The root AGENTS.md and CLAUDE.md, when present, must be symlinks to agents/AGENTS.md.
+
+A path is in the repository when git tracks it, or when git would add it because it is untracked
+and not ignored. An ignored local file therefore never counts, because CI's checkout lacks it.
+
+A symlink counts only when the path it leads to exists and is also in the repository. A symlinked
+page is read at the path it leads to. A link through a symlinked directory fails, because git
+lists the symlink and not the files it leads to.
+
+A link that starts with `/` resolves from the repository root, which matches how GitHub renders
 it. Anchors are not checked.
 
-Only fenced code blocks are skipped, found as Markdown finds them, inside block quotes and list
-items. Everything else reads as prose, inline code and indented code included, so an example link
-belongs in a fenced block. HTML links are not checked. Markdown the check cannot read fails it
-rather than being skipped: a `](` outside every link it recognizes, a link with a scheme other
-than http, https, or mailto, and a code fence that never closes.
+Only fenced code blocks are skipped. The check finds them by Markdown's own rules, including
+inside block quotes and list items. Everything else reads as prose, including inline code and
+indented code, so an example link belongs in a fenced block. HTML links are not checked.
 
-Run from anywhere in the repository. Prints a summary and exits 0, or lists every failure on
-stderr and exits 1.
+Markdown that the check cannot read fails the check rather than being skipped. That Markdown is
+any of these:
+
+- a `](` outside every link that the check recognizes
+- a link with a scheme other than http, https or mailto
+- a code fence that never closes
+
+Run the check from anywhere in the repository. The check prints a summary and exits 0, or it lists
+every failure on stderr and exits 1.
 """
 
 import os
@@ -30,11 +42,12 @@ from urllib.parse import unquote, urlsplit
 INDEX = "agents/AGENTS.md"
 INDEX_LINKS = ("AGENTS.md", "CLAUDE.md")
 TARGET = "file or directory in the repository"
-# Links that leave the repository; any other scheme fails the check.
+# The schemes of links that leave the repository. A link with any other scheme fails the check.
 SCHEMES = ("http", "https", "mailto")
 
-# Block structure, matched on a line once its tabs are expanded. Each opens with at most three
-# spaces of indentation; a backtick fence's info string holds no backtick.
+# These patterns match Markdown's block structure on a line, once the line's tabs are expanded.
+# Each block opens with at most three spaces of indentation. A backtick fence's info string holds
+# no backtick.
 QUOTE_MARKER = re.compile(r" {0,3}>[ \t]?")
 LIST_ITEM = re.compile(r" {0,3}(?:[-+*]|\d{1,9}[.)])(?:[ \t]+|$)")
 BREAK = re.compile(r" {0,3}(?:(?:-[ \t]*){3,}|(?:\*[ \t]*){3,}|(?:_[ \t]*){3,})$")
@@ -42,13 +55,15 @@ FENCE = re.compile(r" {0,3}(`{3,}(?!.*`)|~{3,})")
 # Markdown lets a backslash escape any ASCII punctuation.
 PUNCTUATION = frozenset(string.punctuation)
 ESCAPE = re.compile(rf"\\([{re.escape(string.punctuation)}])")
-# Markdown's link syntax, with backslash escapes and one level of nested brackets or parentheses.
+# These patterns match Markdown's link syntax, with backslash escapes and one level of nested
+# brackets or parentheses.
 TEXT = r"\[(?:[^\[\]\\]|\\.|\[(?:[^\[\]\\]|\\.)*\])*\]"
 DEST = r"<(?:[^<>\n\\]|\\.)*>|(?:[^\s()\\]|\\.|\((?:[^\s()\\]|\\.)*\))+"
 TITLE = r"\"(?:[^\"\\]|\\.)*\"|'(?:[^'\\]|\\.)*'|\((?:[^()\\]|\\.)*\)"
-# `[text](dest "title")`, also inside `![alt](dest)`.
+# This pattern matches `[text](dest "title")`, including inside `![alt](dest)`.
 INLINE_LINK = re.compile(rf"{TEXT}\(\s*({DEST})(?:\s+(?:{TITLE}))?\s*\)", re.DOTALL)
-# `[label]: dest`, the destination on the same line or the next, but not a `[^note]:` footnote.
+# This pattern matches `[label]: dest`, with the destination on the same line or the next. It does
+# not match a `[^note]:` footnote.
 REFERENCE = re.compile(
     r"^[ \t]*\[(?!\^)(?:[^\[\]\\]|\\.)+\]:[ \t]*\n?[ \t]*(<(?:[^<>\n\\]|\\.)*>|\S+)", re.MULTILINE
 )
@@ -59,12 +74,14 @@ def git(*args):
 
 
 def real(path):
-    """Return the repository-relative path that path's symlinks lead to."""
+    """Return the repository-relative path that the symlinks in `path` lead to."""
     return os.path.relpath(os.path.realpath(path))
 
 
 def repo_paths():
-    """Return the repository's files, and those files with every directory that holds one."""
+    """Return the repository's files, and a second set of those files with every directory that
+    holds one.
+    """
     listed = git("ls-files", "-z", "--cached", "--others", "--exclude-standard").split("\0")
     files = {path for path in listed if path and os.path.lexists(path)}
     paths = files | {"."}
@@ -77,7 +94,8 @@ def repo_paths():
 
 
 def index_link_errors(files, paths):
-    """Return an error for each root index name present but not a symlink to INDEX."""
+    """Return an error for each root index name that is present but not a symlink to the file that
+    `INDEX` identifies."""
     index_exists = INDEX in files and os.path.isfile(INDEX)
     return [
         f"{name}: must be a symlink to {INDEX}"
@@ -94,8 +112,9 @@ def indent(text):
 def enter(containers, line):
     """Match a line against the open containers, outermost first.
 
-    A block quote continues on a line with its marker, and a list item on a blank line or one
-    indented to its content column. Returns how many matched and the rest of the line.
+    A block quote continues on a line that carries its marker. A list item continues on a blank
+    line, or on a line indented to the item's content column. Returns how many containers matched
+    and the rest of the line.
     """
     for count, container in enumerate(containers):
         if container == ">":
@@ -110,10 +129,10 @@ def enter(containers, line):
 
 
 def prose(text):
-    """Return the page with fenced code blanked and container markers removed, line for line, and
-    the line of a fence that never closes, or None.
+    """Return the page with fenced code blanked and container markers removed, line for line.
 
-    A fence closes on a closing fence inside its containers, or where one of them ends.
+    Also return the line of a fence that never closes, or None. A fence closes on a closing fence
+    inside its containers, or where one of those containers ends.
     """
     kept, containers, fence, paragraph = [], [], None, False
     for number, line in enumerate(text.expandtabs(4).split("\n"), 1):
@@ -127,11 +146,11 @@ def prose(text):
                         fence = None
                 kept.append("")
                 continue
-            fence = None  # one of its containers ended
+            fence = None  # One of the fence's containers ended.
         blocks = (QUOTE_MARKER, LIST_ITEM, FENCE, BREAK)
         starts = any(block.match(rest) for block in blocks)
         if paragraph and matched < len(containers) and rest.strip() and not starts:
-            kept.append(rest)  # a lazy line continues the open paragraph and its containers
+            kept.append(rest)  # A lazy line continues the open paragraph and its containers.
             continue
         del containers[matched:]
         while True:
@@ -166,7 +185,10 @@ def brackets(text):
 
 
 def parse(text):
-    """Return a page's links and problems as (line, destination, problem), in file order."""
+    """Return a page's links and problems in file order.
+
+    Each is a tuple of (line, destination, problem).
+    """
     page, unclosed = prose(text)
     opens, closes = brackets(page)
     inline = [match for match in (INLINE_LINK.match(page, start) for start in opens) if match]
@@ -193,12 +215,18 @@ def parse(text):
 
 
 def url(dest):
-    """Split a link destination, without its angle brackets and backslash escapes, into a URL."""
+    """Split a link destination into a URL.
+
+    The destination's angle brackets and backslash escapes are removed first.
+    """
     return urlsplit(ESCAPE.sub(r"\1", dest[1:-1] if dest.startswith("<") else dest))
 
 
 def resolve(source, dest):
-    """Return the repository path a relative link points to, or None for a web or mail link."""
+    """Return the repository path that a relative link points to.
+
+    Return None for a web or mail link.
+    """
     parts = url(dest)
     if parts.scheme or parts.netloc or not parts.path:
         return None

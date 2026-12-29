@@ -1,4 +1,4 @@
-/** Tests for locale-independent number and hex formatting. */
+/** Tests the number and hex formatting, which does not depend on the locale. */
 
 import { describe, expect, it } from "vitest";
 

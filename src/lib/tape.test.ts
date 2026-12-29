@@ -1,4 +1,7 @@
-/** Tests for the simulated tape: sequencing, checkpoints, roots, and fills at the published index. */
+/**
+ * Tests the simulated tape. The tests cover sequencing, checkpoints, roots, and fills at the
+ * published index.
+ */
 
 import { describe, expect, it } from "vitest";
 
@@ -14,7 +17,7 @@ import {
   type TapeEntry,
 } from "./tape";
 
-/** The first `n` or more entries of a tape. */
+/** Returns the first `n` or more entries of a tape. */
 const take = (seed: number, n: number, firstSeq = 1): TapeEntry[] => {
   const tape = createTape(seed, firstSeq);
   const out: TapeEntry[] = [];
@@ -26,7 +29,7 @@ const commands = (entries: TapeEntry[]): TapeCommand[] =>
   entries.filter((e): e is TapeCommand => e.kind === "command");
 
 /**
- * The quotes a PRICES command published.
+ * Returns the quotes that a PRICES command published.
  * Error cases:
  * - the command carries no list of numeric quotes
  */
@@ -123,12 +126,14 @@ describe("chainRoot", () => {
   const deposit = { seq: 1, deposit: { account: "0x0001", amount: 25_000 } };
 
   it("is keccak-256 of the previous root's bytes followed by the command's canonical JSON", () => {
-    // Computed with an independent tool over 32 zero bytes, then '{"deposit":{"account":"0x0001","amount":25000},"seq":1}'.
+    // The expected root comes from an independent tool. The tool's input is 32 zero bytes, then
+    // '{"deposit":{"account":"0x0001","amount":25000},"seq":1}'.
     expect(chainRoot(GENESIS_ROOT, deposit)).toBe("0xf5ba207683a149e0276730908ab257149efaa1b8dce2cc8a4997891c948df407");
   });
 
   it("depends on the previous root", () => {
-    // The same command after a root of 32 0x11 bytes, also computed independently.
+    // The expected root is for the same command after a root of 32 0x11 bytes. An independent tool
+    // also gives this root.
     expect(chainRoot(`0x${"11".repeat(32)}`, deposit)).toBe(
       "0xa8d0bcbdc1ee35758d229d255f907479ef339cfcc6ad4270589d90eac33ab9e4",
     );
@@ -137,7 +142,8 @@ describe("chainRoot", () => {
 
 describe("tapeWindow", () => {
   it("drops the oldest entries past `rows`, and the tape carries on from the last kept", () => {
-    // Twelve commands from seq 1 add a checkpoint at seq 12: thirteen entries for twelve rows.
+    // Twelve commands from sequence number 1 add a checkpoint at sequence number 12. That makes thirteen
+    // entries for twelve rows.
     const tape = createTape(5, 1);
     const window = tapeWindow(tape, 12);
     expect(window).toHaveLength(12);

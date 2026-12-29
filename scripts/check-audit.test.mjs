@@ -11,7 +11,7 @@ const adv = (id, severity) => ({ severity, url: `https://github.com/advisories/$
 const clone = (x) => JSON.parse(JSON.stringify(x));
 const entry = (over = {}) => ({ id: ROOT, reason: "r", expires: "2026-12-18", issue: "o/r#1", ...over });
 
-// `leaf` depends on `mid`, which depends on `root`, whose advisory is ROOT.
+// `leaf` depends on `mid`, and `mid` depends on `root`. The advisory against `root` is `ROOT`.
 const chain = {
   vulnerabilities: {
     root: { severity: "high", via: [adv(ROOT, "high")] },

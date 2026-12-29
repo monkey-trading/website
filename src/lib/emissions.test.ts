@@ -1,4 +1,7 @@
-/** The normalized model does not assume an absolute supply or a minting rate per dollar. */
+/**
+ * Tests the normalized schedule model. The model assumes neither an absolute supply nor a minting
+ * rate per dollar.
+ */
 import { describe, expect, it } from "vitest";
 
 import { scheduledAllocationBps } from "./emissions";
